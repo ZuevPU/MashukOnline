@@ -468,17 +468,13 @@
             <li>Результаты отбора — 17 декабря</li>
           </ul>
           <p class="reveal" style="margin-top:22px">
-            <a class="btn btn--main" id="applyLink" href="https://mashuk.online/pedmarafon27/apply" target="_blank" rel="noopener" hidden>Открыть форму в новой вкладке</a>
+            <a class="btn btn--main" id="applyLink" href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Открыть форму в новой вкладке</a>
           </p>
         </div>
 
         <div class="form-frame reveal">
-          <div class="form-frame__placeholder" id="framePlaceholder">
-            <b>Форма заявки</b>
-            <span>Откроется здесь — заполнить можно будет, не покидая страницу. Приём заявок — до 14 декабря.</span>
-          </div>
-          <iframe id="applyFrame" title="Форма заявки на Педагогический марафон 2027" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
-          <p class="form-frame__note" id="frameNote">Заявка подаётся в этой форме. Если она не откроется — обновите страницу.</p>
+          <iframe id="applyFrame" src="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/?embed=1" title="Форма заявки на Педагогический марафон 2027" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <p class="form-frame__note" id="frameNote">Не открывается форма? <a href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Откройте её в новой вкладке</a>.</p>
         </div>
       </div>
     </div>
@@ -617,25 +613,6 @@
   })();
 
   /* ---------- внешняя форма: подставляем ссылку ---------- */
-  (function () {
-    var FORM_URL = ''; /* ← сюда ссылка на внешнюю форму заявки */
-    var frame = document.getElementById('applyFrame');
-    var holder = document.getElementById('framePlaceholder');
-    var link = document.getElementById('applyLink');
-    var fallback = document.getElementById('applyFallback');
-    var note = document.getElementById('frameNote');
-    if (!frame) return;
-    if (!FORM_URL) return;
-    frame.src = FORM_URL;
-    if (link) { link.href = FORM_URL; link.hidden = false; }
-    if (fallback) fallback.href = FORM_URL;
-    if (note) note.innerHTML = 'Не открывается форма? <a href="' + FORM_URL + '" target="_blank" rel="noopener">Откройте её в новой вкладке</a>.';
-    frame.addEventListener('load', function () {
-      frame.hidden = false;
-      if (holder) holder.hidden = true;
-    });
-  })();
-
   /* ---------- адаптивная высота iframe ---------- */
   (function () {
     var frame = document.getElementById('applyFrame');

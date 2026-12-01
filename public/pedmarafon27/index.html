@@ -163,6 +163,46 @@
   .course:hover .course__btn{background:#E85A05;transform:translateY(-1px)}
 
   /* подвал */
+
+  /* ролик */
+  .video-wrap{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#0E0714;box-shadow:var(--shadow)}
+  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .video-note{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px;font-size:14px;color:var(--muted)}
+
+  /* галерея */
+  .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .gallery__item{position:relative;overflow:hidden;border-radius:20px;background:#EDE6DC;aspect-ratio:4/3;text-decoration:none}
+  .gallery__item--wide{grid-column:span 2;aspect-ratio:16/9}
+  .gallery__item img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+  .gallery__item:hover img{transform:scale(1.04)}
+  .gallery__links{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  @media (max-width:900px){
+    .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .gallery__item--wide{grid-column:span 2;aspect-ratio:4/3}
+  }
+
+  /* заявка */
+  .apply-head{max-width:820px;margin-bottom:28px}
+  .apply-head h2{margin:14px 0 0;font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.03em}
+  .apply-head > p:not(.eyebrow){margin:16px 0 0;max-width:60ch;color:var(--muted);font-size:16px}
+  .apply-list{display:flex;flex-wrap:wrap;gap:10px 22px;margin:20px 0 0;padding:0;list-style:none}
+  .apply-list li{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--muted)}
+  .apply-list li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--orange-pale);border:2px solid var(--orange);flex:none}
+  .apply-actions{margin:24px 0 0}
+  .form-frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow)}
+  .form-frame iframe{width:100%;height:820px;border:0;border-radius:calc(var(--r-lg) - 10px);display:block;background:#fff}
+  .form-frame__note{margin:10px 4px 2px;font-size:13px;color:var(--muted)}
+  .form-frame__note a{color:var(--purple)}
+
+  /* положение */
+  .doc-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding:28px 30px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
+  .doc-card h3{margin:0;font-size:22px;font-weight:600}
+  .doc-card p{margin:8px 0 0;max-width:70ch;color:var(--muted);font-size:14.5px}
+  @media (max-width:720px){
+    .form-frame iframe{height:700px}
+    .doc-card{padding:22px}
+  }
+
   .foot{background:#180C24;color:#fff;padding:56px 0 34px}
   .foot__grid{display:flex;flex-wrap:wrap;gap:36px;justify-content:space-between;align-items:flex-start}
   .foot__logo{width:180px;filter:brightness(0) invert(1)}
@@ -443,25 +483,36 @@
   <!-- ФОРМА -->
   <section class="section section--tight" id="apply">
     <div class="wrap">
-      <div class="form-block">
-        <div class="form-side">
-          <p class="eyebrow reveal">Заявка участника</p>
-          <h2 class="reveal" style="margin-top:14px">Подайте заявку<br>до 14 декабря</h2>
-          <p class="reveal">Форма займёт место справа — заполнить можно будет, не покидая страницу. Если она не загрузится, рядом появится прямая ссылка.</p>
-          <ul class="reveal">
-            <li>Заполните все обязательные поля</li>
-            <li>Проверьте почту — на неё придёт статус заявки</li>
-            <li>Результаты отбора — 17 декабря</li>
-          </ul>
-          <p class="reveal" style="margin-top:22px">
-            <a class="btn btn--main" id="applyLink" href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Открыть форму в новой вкладке</a>
-          </p>
+      <div class="apply-head">
+        <p class="eyebrow reveal">Заявка участника</p>
+        <h2 class="reveal">Подайте заявку<br>до 14 декабря</h2>
+        <p class="reveal">Форма займёт место ниже — заполнить можно, не покидая страницу. Если она не загрузится, откройте её в новой вкладке.</p>
+        <ul class="apply-list reveal">
+          <li>Заполните все обязательные поля</li>
+          <li>Проверьте почту — на неё придёт статус заявки</li>
+          <li>Результаты отбора — 17 декабря</li>
+        </ul>
+        <div class="apply-actions reveal">
+          <a class="btn btn--main" id="applyLink" href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Открыть форму в новой вкладке <span aria-hidden="true">↗</span></a>
         </div>
+      </div>
 
-        <div class="form-frame reveal">
-          <iframe id="applyFrame" src="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/?embed=1" title="Форма заявки на Педагогический марафон 2027" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          <p class="form-frame__note" id="frameNote">Не открывается форма? <a href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Откройте её в новой вкладке</a>.</p>
+      <div class="form-frame reveal">
+        <iframe id="applyFrame" src="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/?embed=1" title="Форма заявки на Педагогический марафон 2027" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p class="form-frame__note">Не открывается форма? <a href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Откройте её в новой вкладке</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПОЛОЖЕНИЕ -->
+  <section class="section section--tight" id="docs">
+    <div class="wrap">
+      <div class="doc-card reveal">
+        <div>
+          <h3>Положение о программе</h3>
+          <p>Условия участия, критерии отбора и требования к участникам — в официальном документе программы. PDF, 20 страниц.</p>
         </div>
+        <a class="btn btn--ghost" href="assets/docs/polozhenie-2027.pdf" download>Скачать положение (PDF) <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>
@@ -513,8 +564,6 @@
             <span class="course__btn">Перейти на курс <span aria-hidden="true">↗</span></span>
           </span>
         </a>
-      </div>
-        <a class="btn btn--ghost" id="regLink" href="assets/docs/polozhenie-2027.pdf" download>Скачать положение (PDF) <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>

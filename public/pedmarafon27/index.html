@@ -158,6 +158,12 @@
   .course__go{margin-top:auto;padding-top:20px;display:inline-flex;align-items:center;gap:8px;font:600 14px/1 Rubik,sans-serif;color:var(--purple)}
 
 
+
+  /* ролик */
+  .video-wrap{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#0E0714;box-shadow:var(--shadow)}
+  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .video-note{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px;font-size:14px;color:var(--muted)}
+
   /* галерея */
   .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .gallery__item{position:relative;overflow:hidden;border-radius:20px;background:#EDE6DC;aspect-ratio:4/3;text-decoration:none}
@@ -215,6 +221,7 @@
       <a href="#what">Что ждёт</a>
       <a href="#terms">Условия</a>
       <a href="#apply">Заявка</a>
+      <a href="#video">Ролик</a>
       <a href="#photos">Как это было</a>
       <a href="#courses">Курсы</a>
     </nav>
@@ -386,6 +393,28 @@
     </div>
   </section>
 
+  <!-- РОЛИК -->
+  <section class="section section--tight" id="video">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow reveal">Ролик</p>
+          <h2 class="section__title reveal">Как это<br>выглядит</h2>
+        </div>
+        <p class="section__lead reveal">Четыре дня марафона — в одном видео: зал, мастерские, первый звонок и люди, ради которых всё это делается.</p>
+      </div>
+
+      <div class="video-wrap reveal">
+        <iframe src="https://vkvideo.ru/video_ext.php?oid=-215369605&id=456239543&hash=0e187957758744ae&hd=2" title="Видео о Педагогическом марафоне" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+
+      <div class="video-note reveal">
+        <span>Не открывается плеер?</span>
+        <a class="btn btn--ghost btn--sm" href="https://vk.ru/wall-215369605_3998" target="_blank" rel="noopener">Смотреть во ВКонтакте <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
   <!-- КАК ЭТО БЫЛО -->
   <section class="section section--tight" id="photos">
     <div class="wrap">
@@ -495,9 +524,9 @@
       <div class="card card--wide reveal" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:space-between">
         <div>
           <h3 style="margin:0">Положение о программе</h3>
-          <p style="margin:10px 0 0">Условия участия, критерии отбора и требования к участникам — в официальном документе. Пришлём его сюда, как только он будет готов.</p>
+          <p style="margin:10px 0 0">Условия участия, критерии отбора и требования к участникам — в официальном документе программы (PDF, 20 страниц).</p>
         </div>
-        <span class="btn btn--ghost" style="cursor:default;opacity:.7" aria-disabled="true">Положение скоро</span>
+        <a class="btn btn--ghost" id="regLink" href="assets/docs/polozhenie-2027.pdf" download>Скачать положение (PDF) <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>

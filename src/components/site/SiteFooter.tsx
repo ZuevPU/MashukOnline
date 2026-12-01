@@ -42,6 +42,9 @@ export function SiteFooter() {
             <Link href="/privacy" className="no-underline hover:text-white">
               Политика конфиденциальности
             </Link>
+            <Link href="/cookies" className="no-underline hover:text-white">
+              Политика cookie
+            </Link>
           </nav>
           <p className="m-0 text-[13px] text-white/45">© 2026, АНО «Центр знаний «Машук»</p>
         </div>

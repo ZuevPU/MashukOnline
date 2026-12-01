@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FieldDef, FormConfig } from "@/lib/forms/types";
+import { metrikaGoal } from "@/lib/metrika";
 
 /* ==========================================================================
    Универсальная анкета: рисует любое описание формы из src/lib/forms.
@@ -190,6 +191,9 @@ export function ApplicationForm({
         return;
       }
       setStatus("done");
+      // Цель в Метрике: заявка действительно ушла. В параметре — какая форма,
+      // чтобы в отчётах видеть конверсию по каждой программе отдельно.
+      metrikaGoal("form_submit", { form: config.id });
     } catch {
       setStatus("error");
       setMessage("Не удалось отправить заявку. Попробуйте ещё раз.");

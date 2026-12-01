@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Политика конфиденциальности",
@@ -12,7 +13,7 @@ export default function PrivacyPage() {
       <div className="wrap max-w-215">
         <p className="eyebrow">Правовая информация</p>
         <h1 className="section-title section-title--tight">Политика в отношении обработки персональных данных</h1>
-        <p className="mb-10 text-meta text-ink-soft">Действует с 1 января 2026 года.</p>
+        <p className="mt-4 mb-10 text-meta text-ink-soft">Действует с 1 января 2026 года.</p>
 
         <div className="prose-brand flex flex-col gap-6">
           <div>
@@ -86,7 +87,9 @@ export default function PrivacyPage() {
             <p className="m-0">
               Сайт использует файлы cookie и системы веб-аналитики для корректной работы сервисов
               и обезличенной статистики посещений. Пользователь может отключить cookie в настройках
-              браузера; часть функций при этом может стать недоступной.
+              браузера; часть функций при этом может стать недоступной. Перечень файлов cookie,
+              сроки их хранения и порядок изменения согласия описаны в{" "}
+              <Link href="/cookies">Политике использования файлов cookie</Link>.
             </p>
           </div>
 

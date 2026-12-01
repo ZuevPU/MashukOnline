@@ -5,7 +5,9 @@ import { geologica, notoSerif } from "@/lib/fonts";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CookieConsent } from "@/components/site/CookieConsent";
+import { MetrikaPageViews } from "@/components/site/MetrikaPageViews";
 import { BRAND } from "@/lib/brand";
+import { YM_ID } from "@/lib/metrika";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -50,6 +52,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${geologica.variable} ${notoSerif.variable}`}
     >
       <body className="flex min-h-dvh flex-col">
+        {/* Пиксель Метрики для браузеров без JS. Показываем его только тем,
+            кто уже согласился на аналитику: иначе пожелание «только
+            необходимые» нарушалось бы самим фактом запроса. */}
+        {consent === "accepted" && (
+          <noscript
+            dangerouslySetInnerHTML={{
+              __html: `<div><img src="https://mc.yandex.ru/watch/${YM_ID}" style="position:absolute; left:-9999px;" alt="" /></div>`,
+            }}
+          />
+        )}
+        <MetrikaPageViews />
         <SiteHeader />
         <CookieConsent initial={consent} />
         <main id="top" className="flex-1">

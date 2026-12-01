@@ -149,32 +149,18 @@
   .form-frame__note a{color:var(--purple)}
 
   /* курсы */
-  .courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-  .course{display:flex;flex-direction:column;padding:26px;border-radius:var(--r);background:#fff;border:1px solid var(--line);text-decoration:none;transition:transform .3s var(--ease),border-color .2s,box-shadow .3s var(--ease)}
-  .course:hover{transform:translateY(-4px);border-color:rgba(97,15,187,.3);box-shadow:0 26px 40px -30px rgba(28,18,36,.35)}
-  .course__tag{align-self:flex-start;padding:7px 12px;border-radius:999px;background:var(--orange-pale);color:#B84300;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-  .course h3{margin:16px 0 0;font-size:20px;font-weight:600;line-height:1.24}
-  .course p{margin:10px 0 0;font-size:14.5px;color:var(--muted)}
-  .course__go{margin-top:auto;padding-top:20px;display:inline-flex;align-items:center;gap:8px;font:600 14px/1 Rubik,sans-serif;color:var(--purple)}
-
-
-
-  /* ролик */
-  .video-wrap{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#0E0714;box-shadow:var(--shadow)}
-  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-  .video-note{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px;font-size:14px;color:var(--muted)}
-
-  /* галерея */
-  .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-  .gallery__item{position:relative;overflow:hidden;border-radius:20px;background:#EDE6DC;aspect-ratio:4/3;text-decoration:none}
-  .gallery__item--wide{grid-column:span 2;aspect-ratio:16/9}
-  .gallery__item img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
-  .gallery__item:hover img{transform:scale(1.04)}
-  .gallery__links{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-  @media (max-width:900px){
-    .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .gallery__item--wide{grid-column:span 2;aspect-ratio:4/3}
-  }
+  .courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .course{display:flex;flex-direction:column;border-radius:var(--r);background:#fff;border:1px solid var(--line);text-decoration:none;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .2s}
+  .course:hover{transform:translateY(-5px);border-color:rgba(97,15,187,.28);box-shadow:0 30px 50px -30px rgba(28,18,36,.45)}
+  .course__media{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:var(--purple)}
+  .course__media img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+  .course:hover .course__media img{transform:scale(1.05)}
+  .course__tag{position:absolute;left:14px;top:14px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--purple);font:600 11px/1 Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
+  .course__body{display:flex;flex-direction:column;flex:1;padding:22px 22px 24px}
+  .course h3{margin:0;font-size:20px;font-weight:600;line-height:1.24;letter-spacing:-.02em}
+  .course p{margin:10px 0 20px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+  .course__btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--orange);color:#fff;font:600 14.5px/1 Rubik,sans-serif;box-shadow:0 14px 24px -14px rgba(249,102,13,.9);transition:background .2s,transform .2s var(--ease)}
+  .course:hover .course__btn{background:#E85A05;transform:translateY(-1px)}
 
   /* подвал */
   .foot{background:#180C24;color:#fff;padding:56px 0 34px}
@@ -238,12 +224,12 @@
         <p class="eyebrow reveal">23–26 января 2027 · Пятигорск</p>
         <p class="hero__slogan reveal">к вершинам · к открытиям · к детям</p>
         <h1 class="reveal"><em>Педагогический</em><br>марафон <span class="accent">2027</span></h1>
-        <p class="hero__lead reveal">Начать год с авторской программы Центра знаний «Машук» — уже традиция. Соберём студентов педагогических специальностей со всей страны: современные технологии обучения и воспитания, новые подходы к работе с детьми и инструменты для будущей профессии.</p>
+        <p class="hero__lead reveal">Начать год с авторской программы Центра знаний «Машук» — уже традиция. Соберём студентов педагогических и психолого-педагогических специальностей со всей страны: современные технологии обучения и воспитания, новые подходы к работе с детьми и инструменты для будущей профессии.</p>
 
         <ul class="hero__chips reveal">
           <li>📅 <b>23–26 января 2027</b></li>
           <li>📍 <b>Пятигорск</b>, Центр знаний «Машук»</li>
-          <li>🎓 студенты педвузов и колледжей</li>
+          <li>🎓 студенты педагогических и психолого-педагогических специальностей</li>
         </ul>
 
         <div class="hero__actions reveal">
@@ -322,7 +308,7 @@
       <div class="section__head">
         <div>
           <p class="eyebrow reveal">Что ждёт участников</p>
-          <h2 class="section__title reveal">Пять направлений<br>марафона</h2>
+          <h2 class="section__title reveal">Шесть направлений<br>марафона</h2>
         </div>
         <p class="section__lead reveal">Программа собрана вокруг практики: мастерские, кейсы и проекты, которые можно забрать в свою работу.</p>
       </div>
@@ -493,35 +479,41 @@
 
       <div class="courses">
         <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/nastavnichestvo-v-tsifrovoi-srede-prakticheskie-instrumenty-i-bezopasnost-07-27/register" target="_blank" rel="noopener">
-          <span class="course__tag">Наставничество</span>
-          <h3>Наставничество в цифровой среде: практические инструменты и безопасность</h3>
-          <p>Цифровая среда меняет правила профессиональной коммуникации: инструменты, риски и безопасность.</p>
-          <span class="course__go">Перейти на курс <span aria-hidden="true">↗</span></span>
+          <span class="course__media">
+            <img src="assets/img/courses/nastavnichestvo.webp" alt="Курс «Наставничество в цифровой среде»" loading="lazy">
+            <span class="course__tag">Наставничество</span>
+          </span>
+          <span class="course__body">
+            <h3>Наставничество в цифровой среде</h3>
+            <p>Практические инструменты и безопасность: цифровая среда меняет правила профессиональной коммуникации.</p>
+            <span class="course__btn">Перейти на курс <span aria-hidden="true">↗</span></span>
+          </span>
         </a>
+
         <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/iskusstvennyi-intellekt-v-rabote-nastavnika-11-12/register" target="_blank" rel="noopener">
-          <span class="course__tag">Искусственный интеллект</span>
-          <h3>Искусственный интеллект в работе наставника</h3>
-          <p>Шесть модулей: конструктор промтов, роли редактора, дизайнера и менеджера, практикумы и шаблоны.</p>
-          <span class="course__go">Перейти на курс <span aria-hidden="true">↗</span></span>
+          <span class="course__media">
+            <img src="assets/img/courses/ii-nastavnik.jpg" alt="Курс «Искусственный интеллект в работе наставника»" loading="lazy">
+            <span class="course__tag">Искусственный интеллект</span>
+          </span>
+          <span class="course__body">
+            <h3>Искусственный интеллект в работе наставника</h3>
+            <p>Шесть модулей: конструктор промтов, роли редактора, дизайнера и менеджера, практикумы и шаблоны.</p>
+            <span class="course__btn">Перейти на курс <span aria-hidden="true">↗</span></span>
+          </span>
         </a>
+
         <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/pedagogicheskii-marafon-put-pedagoga-08-24/register" target="_blank" rel="noopener">
-          <span class="course__tag">Педагогика</span>
-          <h3>Педагогический марафон: путь в профессию</h3>
-          <p>Курс о том, как войти в профессию осознанно: смыслы, инструменты и первые шаги в школе.</p>
-          <span class="course__go">Перейти на курс <span aria-hidden="true">↗</span></span>
+          <span class="course__media">
+            <img src="assets/img/courses/marafon.jpg" alt="Курс «Педагогический марафон: путь в профессию»" loading="lazy">
+            <span class="course__tag">Педагогика</span>
+          </span>
+          <span class="course__body">
+            <h3>Педагогический марафон: путь в профессию</h3>
+            <p>Как войти в профессию осознанно: смыслы, инструменты и первые шаги в школе.</p>
+            <span class="course__btn">Перейти на курс <span aria-hidden="true">↗</span></span>
+          </span>
         </a>
       </div>
-    </div>
-  </section>
-
-  <!-- ФАЙЛЫ -->
-  <section class="section section--tight" id="docs">
-    <div class="wrap">
-      <div class="card card--wide reveal" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-        <div>
-          <h3 style="margin:0">Положение о программе</h3>
-          <p style="margin:10px 0 0">Условия участия, критерии отбора и требования к участникам — в официальном документе программы (PDF, 20 страниц).</p>
-        </div>
         <a class="btn btn--ghost" id="regLink" href="assets/docs/polozhenie-2027.pdf" download>Скачать положение (PDF) <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -534,7 +526,7 @@
     <div class="foot__grid">
       <div>
         <img class="foot__logo" src="assets/img/logo-pm.png" alt="Педагогический марафон 2027">
-        <p style="margin:16px 0 0;max-width:34ch;color:rgba(255,255,255,.6);font-size:14.5px">Авторская программа Центра знаний «Машук» для студентов педагогических специальностей.</p>
+        <p style="margin:16px 0 0;max-width:34ch;color:rgba(255,255,255,.6);font-size:14.5px">Авторская программа Центра знаний «Машук» для студентов педагогических и психолого-педагогических специальностей.</p>
       </div>
       <div class="foot__col">
         <b>Программа</b>

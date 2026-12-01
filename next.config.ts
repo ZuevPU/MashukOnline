@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
         { source: "/educationatpeak", destination: "/events/seminar" },
         { source: "/municipalharmony", destination: "/muni" },
         { source: "/cultistudform", destination: "/cultistud" },
+        // Лендинг Педагогического марафона 2027 (статическая страница в public)
+        { source: "/pedmarafon27", destination: "/pedmarafon27/index.html" },
         { source: "/edu", destination: "/" },
         // Короткие адреса авторских сборок программ (mashuk.online/rnd26)
         ...Object.entries(BUILD_SHORT_LINKS).flatMap(([slug, short]) => [

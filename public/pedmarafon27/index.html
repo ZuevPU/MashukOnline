@@ -20,6 +20,7 @@
     --shadow:0 30px 60px -30px rgba(97,15,187,.35);
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   html{scroll-behavior:smooth;scroll-padding-top:88px}
   body{margin:0;background:var(--cream);color:var(--ink);font-family:"Golos Text",Arial,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
   img{max-width:100%;display:block}
@@ -139,9 +140,9 @@
   .form-side ul{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
   .form-side li{display:flex;gap:12px;font-size:15px;color:var(--muted)}
   .form-side li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--orange-pale);border:2px solid var(--orange)}
-  .form-frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow);min-height:620px}
+  .form-frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow);min-height:520px}
   .form-frame iframe{width:100%;height:600px;border:0;border-radius:calc(var(--r-lg) - 10px);display:block;background:#fff}
-  .form-frame__placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:560px;border-radius:calc(var(--r-lg) - 10px);background:linear-gradient(160deg,#FBF3FF,#FFF3EA);border:1px dashed rgba(97,15,187,.28);text-align:center;padding:30px}
+  .form-frame__placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:460px;border-radius:calc(var(--r-lg) - 10px);background:linear-gradient(160deg,#FBF3FF,#FFF3EA);border:1px dashed rgba(97,15,187,.28);text-align:center;padding:30px}
   .form-frame__placeholder b{font:600 20px/1.2 Rubik,sans-serif;color:var(--purple)}
   .form-frame__placeholder span{max-width:34ch;color:var(--muted);font-size:14.5px}
   .form-frame__note{padding:12px 14px 6px;font-size:13px;color:var(--muted)}
@@ -431,7 +432,7 @@
         <div class="form-side">
           <p class="eyebrow reveal">Заявка участника</p>
           <h2 class="reveal" style="margin-top:14px">Подайте заявку<br>до 14 декабря</h2>
-          <p class="reveal">Форма откроется ниже. Если она не загружается — воспользуйтесь прямой ссылкой, данные сохранятся в том же виде.</p>
+          <p class="reveal">Форма займёт место справа — заполнить можно будет, не покидая страницу. Если она не загрузится, рядом появится прямая ссылка.</p>
           <ul class="reveal">
             <li>Заполните все обязательные поля</li>
             <li>Проверьте почту — на неё придёт статус заявки</li>

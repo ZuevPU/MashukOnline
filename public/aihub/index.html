@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <base href="/aihub/">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Конструктор промптов</title>
+  <meta name="description" content="Конструктор промптов курса «Искусственный интеллект в работе наставника»: четыре роли, готовые промпты для ГигаЧата, Алисы, DeepSeek и Qwen." />
+  <link rel="stylesheet" href="./styles.css?v=6267da3c" />
+</head>
+<body>
+  <div class="app">
+    <!-- Шапка курса: логотип, название, ленты и робот из визуальной концепции -->
+    <header class="band">
+      <div class="band__text">
+        <div class="band__brand">
+          <img class="band__logo" src="./img/logo.png" width="96" height="54" alt="Машук, центр знаний" />
+          <span class="band__tag">онлайн-курс</span>
+        </div>
+        <p class="band__title">Конструктор промптов</p>
+        <p class="band__sub">Выберите задачу, заполните поля, и промпт соберётся сам. Скопируйте его в нейросеть и сверьте ответ по чек-листу.</p>
+      </div>
+      <svg class="band__ribbons" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M120 220 L380 92 L560 132 L800 30 L800 92 L566 190 L390 150 L250 220Z" fill="#2F6CB0" />
+        <path d="M330 220 L560 168 L800 120 L800 220Z" fill="#D3433B" />
+        <path d="M470 220 L640 186 L800 160 L800 220Z" fill="#E26A66" />
+      </svg>
+      <img class="band__robot" src="./img/robot-hello.png" width="206" height="189" alt="" />
+    </header>
+
+    <!-- Боковая панель: роли и их задачи. На узких экранах выезжает листом. -->
+    <nav class="side" id="side" aria-label="Роли и задачи">
+      <div class="side__head">
+        <span class="side__heading">Задачи</span>
+        <button type="button" class="icon-btn side__close" id="menu-close" aria-label="Закрыть меню">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+
+      <label class="search" for="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+        <input id="search" type="search" placeholder="Найти задачу" autocomplete="off" />
+      </label>
+
+      <button type="button" class="role-btn library-entry" id="library-open" aria-expanded="false">
+        <span class="library-entry__icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M10 8V5.5A2.5 2.5 0 0 1 12.5 3h12A2.5 2.5 0 0 1 27 5.5v16a2.5 2.5 0 0 1-2.5 2.5H22" fill="#C7E6F8" stroke="#143B69" stroke-width="1.7"/>
+            <rect x="4.5" y="8" width="18" height="20" rx="3" fill="#F4EFE6" stroke="#143B69" stroke-width="1.7"/>
+            <path d="M8.5 15H18.5M8.5 21H18.5" stroke="#143B69" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="12" cy="15" r="2.4" fill="#2F6CB0"/><circle cx="16" cy="21" r="2.4" fill="#D3433B"/>
+          </svg>
+        </span>
+        <span>База промптов</span>
+        <span class="role-btn__count" id="library-count"></span>
+      </button>
+
+      <div class="tree" id="tree"></div>
+
+      <div class="side__foot">
+        <div class="fontsize" role="group" aria-label="Размер текста">
+          <span>Текст</span>
+          <button type="button" data-fs="0" aria-pressed="true">А</button>
+          <button type="button" data-fs="1" aria-pressed="false">А+</button>
+          <button type="button" data-fs="2" aria-pressed="false">А++</button>
+        </div>
+        <p>ИИ предлагает и оформляет. Наставник проверяет и решает.</p>
+      </div>
+    </nav>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- Верхняя полоса только на узких экранах -->
+    <div class="topbar">
+      <button type="button" class="icon-btn" id="menu-open" aria-label="Открыть список задач" aria-controls="side" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <span class="topbar__title" id="topbar-title">Все задачи</span>
+    </div>
+
+    <main class="sheet" id="sheet">
+      <div class="titlerow titlerow--task">
+        <div class="titlerow__text">
+          <a class="crumb role-back" id="crumb"></a>
+          <h1 id="title"></h1>
+          <p class="subline" id="subline"></p>
+          <div class="titlerow__actions">
+            <button type="button" class="btn btn--outline" id="download-task" hidden>Скачать рабочий лист</button>
+            <button type="button" class="btn btn--text" id="clear-fields">Очистить</button>
+          </div>
+        </div>
+        <img class="task-cover" id="task-cover" width="768" height="512" alt="" />
+      </div>
+
+      <!-- Сетка листа: форма 1fr + панель 520px, зазор 24px.
+           1440: лист 1440 − 248 (меню) − 8 (отступ) = 1184, минус 2×24 поля = 1136 = 592 + 24 + 520. -->
+      <div class="grid">
+        <section class="form" aria-labelledby="h-fields">
+          <div class="demo" id="demo" hidden></div>
+          <div id="shared" hidden></div>
+          <h2 class="section-title" id="h-fields">Детали задачи</h2>
+          <form class="fields" id="fields" autocomplete="off" onsubmit="return false"></form>
+          <p class="notice">
+            Не вставляйте персональные данные: ФИО, телефоны, адреса и оценки реальных людей. Для учебной работы берите обезличенные материалы.
+          </p>
+          <div class="rules" id="rules" hidden></div>
+        </section>
+
+        <section class="panel" id="panel" aria-labelledby="h-prompt">
+          <div class="panel__head">
+            <h2 class="panel__title" id="h-prompt">Ваш промпт</h2>
+            <span class="pill" id="status"></span>
+            <button type="button" class="btn btn--light" id="copy">Скопировать промпт</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Промпт и проверка">
+            <button type="button" class="tab" role="tab" id="tab-prompt" aria-controls="pane-prompt" aria-selected="true">Промпт</button>
+            <button type="button" class="tab" role="tab" id="tab-check" aria-controls="pane-check" aria-selected="false">Проверка</button>
+            <button type="button" class="tab" role="tab" id="tab-follow" aria-controls="pane-follow" aria-selected="false">Доработка</button>
+          </div>
+
+          <div class="pane" id="pane-prompt" role="tabpanel" aria-labelledby="tab-prompt">
+            <div class="variants" id="variants" role="group" aria-label="Шаги промпта" hidden></div>
+            <p class="paste-hint" id="paste-hint" hidden></p>
+            <div class="prompt" id="prompt" tabindex="0" aria-live="polite"></div>
+            <textarea class="prompt prompt--edit" id="prompt-edit" hidden aria-label="Редактирование промпта"></textarea>
+
+            <div class="send">
+              <p class="label" id="models-label">Куда отправить</p>
+              <div class="segmented" id="models" role="radiogroup" aria-labelledby="models-label"></div>
+            </div>
+
+            <div class="actions">
+              <a class="btn btn--red" id="copy-open" href="#" target="_blank" rel="noopener">
+                <span id="copy-open-label">Скопировать и открыть</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h9v9M18 6L7 17" /></svg>
+              </a>
+            </div>
+            <p class="status-line" id="copy-status" role="status"></p>
+            <p class="send__tip" id="model-tip"></p>
+            <div class="prompt-tools">
+              <button type="button" class="btn btn--text" id="edit-toggle">Править вручную</button>
+              <button type="button" class="btn btn--text" id="edit-reset" hidden>Вернуть из полей</button>
+            </div>
+            <div class="next" id="next" hidden></div>
+          </div>
+
+          <div class="pane" id="pane-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+            <p class="pane__lead">Проверяйте сам ответ, а не сообщение модели «готово». <span id="check-count"></span></p>
+            <ul class="checks" id="checks"></ul>
+          </div>
+
+          <div class="pane" id="pane-follow" role="tabpanel" aria-labelledby="tab-follow" hidden>
+            <p class="pane__lead">Просите одну конкретную правку. Замените слова в скобках своими и после правки сверьте текст снова.</p>
+            <ul class="follows" id="followups"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <main class="sheet library-sheet" id="library-sheet" hidden>
+      <div id="lib-catalog">
+        <div class="titlerow library-titlerow">
+          <div class="titlerow__text">
+            <h1>База промптов</h1>
+            <p class="subline">Выберите шаблон и заполните поля, чтобы собрать промпт под свою задачу.</p>
+          </div>
+          <img class="titlerow__robot" src="./img/robot-editor.png" width="160" height="120" alt="" />
+        </div>
+        <div class="library-tools">
+          <label class="search library-search" for="lib-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+            <input id="lib-search" type="search" aria-label="Найти промпт" placeholder="Найти промпт" autocomplete="off" />
+          </label>
+          <div class="library-cats" id="lib-cats" role="group" aria-label="Категории промптов"></div>
+        </div>
+        <div class="lib-grid" id="lib-grid"></div>
+      </div>
+      <div id="lib-builder" hidden>
+        <a class="catalog-back" href="#/prompts">‹ База промптов</a>
+        <header class="lib-builder__head" id="lib-builder-head">
+          <div>
+            <p class="crumb" id="lib-category"></p>
+            <h1 id="lib-title" tabindex="-1"></h1>
+            <p class="subline" id="lib-description"></p>
+          </div>
+          <img class="lib-builder__cover" id="lib-cover" width="768" height="512" alt="" />
+        </header>
+        <div class="lib-builder__grid">
+          <section class="lib-form" aria-labelledby="lib-fields-title">
+            <div class="lib-form__heading">
+              <h2 class="section-title" id="lib-fields-title">Параметры</h2>
+              <button type="button" class="btn btn--text" id="lib-reset">Очистить</button>
+            </div>
+            <form class="fields" id="lib-fields" autocomplete="off"></form>
+          </section>
+          <section class="lib-result" aria-labelledby="lib-result-title">
+            <header class="lib-result__head">
+              <h2 class="section-title" id="lib-result-title">Ваш промпт</h2>
+              <p id="lib-status"></p>
+            </header>
+            <pre class="lib-card__text" id="lib-prompt"></pre>
+            <button type="button" class="btn btn--primary" id="lib-copy">Скопировать промпт</button>
+          </section>
+        </div>
+      </div>
+    </main>
+    <main class="sheet library-sheet" id="role-sheet" hidden>
+      <div class="titlerow library-titlerow">
+        <div class="titlerow__text">
+          <h1 id="role-title" tabindex="-1"></h1>
+          <p class="subline" id="role-description"></p>
+        </div>
+        <img class="titlerow__robot" id="catalog-robot" width="160" height="120" alt="" />
+      </div>
+      <div class="role-catalog" id="role-catalog"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data-editor.js?v=2d73cb3f"></script>
+  <script src="./data-designer.js?v=eee4978c"></script>
+  <script src="./data-manager.js?v=9cf47d0d"></script>
+  <script src="./data-developer.js?v=60dc2076"></script>
+  <script src="./data-digital-labs.js?v=36819d53"></script>
+  <script src="./data-lab-studies.js?v=9b06a8c1"></script>
+  <script src="./data-developer-games.js?v=4061fae4"></script>
+  <script src="./data-developer-apps.js?v=3a22a0f9"></script>
+  <script src="./data-prompts.js?v=a0688df2"></script>
+  <script src="./data.js?v=1f0d0157"></script>
+  <script src="./prompt-template.js?v=ef275862"></script>
+  <script src="./app.js?v=a67e6a2a"></script>
+</body>
+</html>

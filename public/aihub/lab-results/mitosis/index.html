@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Митоз по шагам</title>
+  <style>
+    :root {
+      color-scheme: light; --ink: #0f1720; --navy: #143b69; --blue: #2f6cb0;
+      --red: #b8352e; --paper: #f4efe6; --line: #d8e1e8; --sky: #c7e6f8; --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+    .shell { max-width: 1240px; margin: auto; padding: clamp(1rem, 3.6vw, 3rem); }
+    .topline { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+    .back { color: var(--navy); font-weight: 650; text-underline-offset: .22em; }
+    .intro { padding: clamp(1.15rem, 2.5vw, 1.8rem); border: 1px solid #b4d7ef; border-inline-start: 5px solid var(--blue); border-radius: 12px; background: #e2f0fa; }
+    h1, h2, h3 { color: var(--navy); line-height: 1.14; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.45rem, 3.25vw, 2rem); max-width: 34ch; margin: .3rem 0 .65rem; letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); margin: 0 0 .75rem; }
+    h3 { font-size: 1rem; margin: 0 0 .35rem; }
+    p { margin: .4rem 0; overflow-wrap: anywhere; }
+    .type { color: var(--navy); font-size: .9rem; font-weight: 750; }
+    .goal { max-width: 66ch; font-size: clamp(1rem, 2vw, 1.15rem); }
+    .challenge { margin: 1.25rem 0 1rem; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .45rem 1rem; align-items: baseline; padding: .8rem 1rem; border-left: 3px solid var(--red); background: #fffaf4; }
+    .challenge h2, .challenge p { margin: 0; }
+    .layout { display: grid; gap: 1rem; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr); gap: 1rem; }
+    .workbench:not(:has(.controls-slot > *)) { grid-template-columns: minmax(0, 1fr); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: clamp(.8rem, 2.2vw, 1.5rem); min-width: 0; }
+    .controls-slot:empty, #analysis:empty { display: none; }
+    #analysis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
+    .field { display: grid; gap: .35rem; margin-bottom: .8rem; font-weight: 650; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .75rem 0; }
+    button, input, select, textarea { font: inherit; }
+    .button, button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .5rem .8rem; color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 7px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    button[aria-pressed='false'], .button.secondary, button.secondary { background: #fff; color: var(--navy); border-color: #9eb4c8; }
+    button[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); }
+    button:hover, .button:hover { border-color: var(--blue); }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    textarea, select, input[type='number'] { width: 100%; min-height: 44px; padding: .45rem; border: 1px solid #8191a2; border-radius: 5px; color: var(--ink); background: #fff; }
+    input[type='range'] { width: 100%; min-height: 42px; accent-color: var(--blue); }
+    input[type='checkbox'] { width: 1.2em; height: 1.2em; accent-color: var(--blue); vertical-align: middle; }
+    canvas { display: block; width: 100%; height: auto; background: #f4f8fb; border: 1px solid var(--line); border-radius: 8px; }
+    .sheet-caption { color: #41556a; font-size: .9rem; margin-top: .55rem; }
+    .status { margin: 0; padding: .8rem 1rem; border-left: 3px solid var(--blue); background: #eaf3fa; color: var(--navy); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .status:empty { display: none; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; font-weight: 800; }
+    td, th { padding: .55rem .35rem; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .strip button { flex: 1 1 2.5rem; }
+    .strip .bit { flex-direction: column; gap: .25rem; min-height: 72px; }
+    .bit::before { content: ''; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid currentColor; }
+    .bit[aria-pressed='true']::before { color: #fff2b3; background: #ffc34f; }
+    .sort-bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: .55rem; min-height: 175px; padding: 0; list-style: none; }
+    .sort-bars li { display: grid; place-items: end center; min-height: calc(var(--value) * 30px); padding: .45rem; border-radius: 7px 7px 0 0; background: #c7e6f8; color: var(--navy); font-weight: 800; }
+    .sort-bars .pair-active { background: var(--blue); color: #fff; }
+    .step-log { padding-inline-start: 1.35rem; }
+    .annotation { margin-bottom: .7rem; }
+    .cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; margin-bottom: 1rem; }
+    .cells button { padding-inline: 0; }
+    .cells button:disabled { opacity: 1; }
+    .automaton-history { display: grid; gap: .28rem; }
+    .history-row { display: grid; grid-template-columns: 1.5rem repeat(15, minmax(0, 1fr)); gap: .14rem; align-items: center; }
+    .history-row span:not(:first-child) { min-width: 0; aspect-ratio: 1; max-height: 1.2rem; border: 1px solid #b1c5d7; border-radius: 2px; background: #f4f8fc; }
+    .history-row .on:not(:first-child) { background: var(--blue); border-color: var(--blue); }
+    blockquote { margin: .5rem 0; padding-inline-start: .8rem; border-left: 3px solid var(--blue); color: var(--navy); }
+    .toolbar label { display: inline-flex; align-items: center; min-height: 44px; gap: .2rem; margin-right: .25rem; }
+    .cue { padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: #f4f8fb; }
+    .support { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .8rem; align-items: start; margin-top: 1rem; }
+    details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: .65rem .85rem; }
+    summary { cursor: pointer; color: var(--navy); font-weight: 750; min-height: 32px; }
+    details p { margin-top: .55rem; }
+    .prompt { margin-top: 1rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .95rem/1.55 system-ui, sans-serif; }
+    .type-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); list-style: none; padding: 0; gap: .75rem; }
+    .type-list a { display: block; height: 100%; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    @media (max-width: 780px) {
+      .workbench { grid-template-columns: minmax(0, 1fr); }
+      .challenge { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <style>
+/* Общая рабочая поверхность автономных лабораторий. */
+:root { --line: #dddcd7; --navy: #163657; --blue: #2f6cb0; --red: #d3433b; }
+body { background: #f4efe6; color: #0f1720; }
+.shell { max-width: 1256px; padding: clamp(16px, 3vw, 40px); }
+.topline { margin-bottom: 20px; }
+.back { font-size: .91rem; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.intro { background: none; border: none; padding: 0; }
+.intro .type { color: #525e66; font-size: .9rem; font-weight: 550; }
+.intro h1 { color: #101b25; margin: 5px 0 6px; line-height: 1.1; font-size: clamp(1.55rem, 2.5vw, 2rem); }
+.goal { font-size: 1rem; max-width: 80ch; color: #36444d; }
+.challenge { grid-template-columns: auto 1fr; column-gap: 18px; margin: 16px 0 0; padding: 12px 18px; background: #fbf9f4; border: 0; border-radius: 8px; }
+.challenge h2 { font-size: 1rem; }
+.workbench { gap: 0; grid-template-columns: minmax(0, 1.8fr) minmax(260px, .92fr); background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.workbench .panel { border: none; border-radius: 0; padding: clamp(14px, 1.7vw, 24px); }
+.workbench .controls-slot:not(:empty) { border-left: 1px solid var(--line); align-self: stretch; }
+.panel h2 { font-size: 1.15rem; margin-bottom: .8rem; color: #132e48; }
+.workbench canvas { background: #f3f6f7; border: 0; border-radius: 8px; }
+.sheet-caption, .study-note { margin: .55rem 0 0; font-size: .9rem; color: #495862; }
+.status { font-size: 1rem; font-weight: 550; padding: 10px 15px; background: #e6eff3; border-radius: 0 6px 6px 0; }
+.field { margin-bottom: .75rem; }
+select, .field input[type=number], textarea { border-color: #9facb4; border-radius: 6px; }
+input[type=range] { cursor: pointer; }
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 9px 15px; margin: 13px 0 0; }
+.metric-strip div, .metric-strip dd { margin: 0; }
+.metric-strip dt { font-size: .82rem; color: #4a5862; }
+.metric-strip dd { color: #153959; font-size: clamp(1.1rem, 1.8vw, 1.52rem); font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere; }
+.tab-options { border: 0; padding: 0; margin: 0 0 12px; }
+.tab-options legend, .range-head { color: #24384a; font-weight: 650; }
+.tab-options legend { padding: 0; margin-bottom: .35rem; }
+.tab-options .row { margin: 0; gap: 5px; }
+.tab-options button { min-height: 44px; padding: .3rem .65rem; }
+.tab-options button[aria-pressed=true] { color: #fff; background: var(--blue); }
+.range-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.range-head output { color: var(--blue); font-variant-numeric: tabular-nums; }
+.notebook { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 5px 15px; }
+.notebook summary { display: flex; align-items: center; min-height: 44px; }
+.notebook summary::before { content: '›'; margin-right: .55em; }
+.notebook[open] summary::before { transform: rotate(90deg); }
+.record-list { padding-left: 1.4rem; }
+.record-list li { margin: .5rem 0; }
+.quiz-feedback { color: var(--navy); font-weight: 580; }
+.check-question { border-top: 1px solid var(--line); padding-top: .85rem; margin-top: 1rem; }
+.check-question .field { margin-bottom: .4rem; }
+.support details, .prompt { padding: 8px 15px; }
+summary { align-content: center; min-height: 44px; }
+.gallery { display: grid; gap: 28px; margin-top: 22px; }
+.study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+.study-grid a { background: white; color: var(--navy); border-radius: 10px; padding: 10px 12px 14px; text-decoration: none; }
+.study-grid a:hover { outline: 2px solid var(--blue); }
+.study-grid img { width: 100%; aspect-ratio: 2; object-fit: contain; border-radius: 6px; }
+.study-grid strong, .study-grid span { display: block; }
+.study-grid span { font-size: .86rem; color: #495862; }
+@media (max-width: 780px) {
+  .workbench, .challenge { grid-template-columns: minmax(0, 1fr); }
+  .challenge { gap: 3px; }
+  .workbench .controls-slot:not(:empty) { border-left: none; border-top: 1px solid var(--line); }
+  .metric-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); }
+  .topline { margin-bottom: 12px; }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topline" aria-label="Пример лаборатории">
+      <a id="back" class="back" href="./index.html#/developer/digital-labs">‹ Конструктор лабораторий</a>
+      <a id="download" class="button secondary" download="index.html" hidden>Скачать HTML</a>
+    </nav>
+    <header class="intro">
+      <p class="type" id="type"></p>
+      <h1 id="title">Цифровые лаборатории</h1>
+      <p class="goal" id="goal"></p>
+    </header>
+    <div id="gallery" class="gallery" hidden></div>
+    <div id="layout" class="layout" hidden>
+      <section class="challenge" aria-labelledby="exercise-title">
+        <h2 id="exercise-title">Что проверить</h2>
+        <p id="exercise"></p>
+      </section>
+      <div class="workbench">
+        <section class="panel" id="model" aria-label="Интерактивная модель"></section>
+        <aside class="panel controls-slot" id="controls" aria-label="Параметры и управление"></aside>
+      </div>
+      <p class="status" id="result" aria-live="polite"></p>
+      <div id="analysis"></div>
+    </div>
+    <div class="support" id="support" hidden>
+      <details><summary>Модель и допущения</summary><p id="facts"></p></details>
+      <details><summary>Контрольный ответ</summary><p id="expected"></p></details>
+    </div>
+    <details id="prompt-panel" class="prompt" hidden>
+      <summary>Промпт этого примера</summary>
+      <button type="button" id="copy-prompt" class="secondary">Скопировать промпт</button>
+      <span id="copied" role="status"></span>
+      <pre id="prompt"></pre>
+    </details>
+  </main>
+  <script id="lab-data" type="application/json">{"lab":{"id":"step-by-step","l":"Пошаговый визуализатор","sample":{"slug":"mitosis","engine":"nature","topic":"Митоз по шагам","subject":"Биология","audience":"10 класс","outcome":"Объяснять движение хромосом при делении клетки.","activity":"Дойдите до выстраивания хромосом, затем сделайте один шаг и сравните положение сестринских хроматид.","content":"Схематичная животная клетка с 2n = 4. После репликации у каждой из 4 хромосом две хроматиды. Покажи профазу, метафазу, анафазу, телофазу и отдельно цитокинез. В анафазе разделившиеся хроматиды становятся дочерними хромосомами.","scene":"Покажи оболочку, полюса, веретено и хромосомы на соответствующих стадиях. Переключай стадию вручную и автоматически.","expected":"В метафазе 4 двухроматидные хромосомы на экваторе. В анафазе к каждому полюсу идут 4 дочерние хромосомы. После цитокинеза в каждой клетке по 4."}},"prompt":"Создай готовую учебную лабораторию «Митоз по шагам» (Пошаговый визуализатор).\nАудитория: 10 класс\nПредмет или область: Биология\nПосле работы участник сможет: Объяснять движение хромосом при делении клетки.\nЗадание участнику: Дойдите до выстраивания хромосом, затем сделайте один шаг и сравните положение сестринских хроматид.\n\nМОДЕЛЬ\nСхематичная животная клетка с 2n = 4. После репликации у каждой из 4 хромосом две хроматиды. Покажи профазу, метафазу, анафазу, телофазу и отдельно цитокинез. В анафазе разделившиеся хроматиды становятся дочерними хромосомами.\nКонтрольный сценарий и эталон: В метафазе 4 двухроматидные хромосомы на экваторе. В анафазе к каждому полюсу идут 4 дочерние хромосомы. После цитокинеза в каждой клетке по 4.\nСохрани модель, единицы, ограничения и числа автора. Отдели допущения от наблюдений. Если формулы или исходные данные не указаны, отметь [уточнить] именно в месте, где их нужно ввести. Не заменяй отсутствующую закономерность выдуманной.\n\nДЕЙСТВИЯ И РЕЗУЛЬТАТ\n— Добавь «Шаг», «Авто», «Пауза» и «Сброс». Подсвети объект текущего действия и объясни переход.\n— Считай шаги и заверши автоматический ход там же, где ручной.\nУстройство сцены: Покажи оболочку, полюса, веретено и хромосомы на соответствующих стадиях. Переключай стадию вручную и автоматически.\nПроведи участника от вопроса через одно понятное первое действие к наблюдению и собственному выводу. Для сравнения сохрани показатели каждого опыта вместе с его условиями. Для прогноза или сборки дай проверить свой ответ и исправить конкретную ошибку. Контрольный ответ открывается отдельно по желанию.\n\nЭКРАН\nДай основное место установке, схеме или данным. На широком экране расположи управление рядом с визуализацией, на телефоне сохрани порядок «задание → визуализация → управление → результат». Показывай значения, единицы и обратную связь рядом с объектом, к которому они относятся. Кнопки и интерактивные объекты должны работать мышью, касанием и клавиатурой. Для анимации дай паузу, звук запускай только действием. Графики сопровождай шкалами, единицами и текстовым представлением ключевых значений.\nНарисуй узнаваемые детали объекта в его исходном состоянии. Покажи непосредственно на нём, где действует изменяемая величина. Пересчитывай изображение, показания и обратную связь из одного состояния. В пошаговом процессе выдели текущее действие. В двух проекциях синхронизируй объект и момент времени. Подпиши принятую условность масштаба или набора данных.\nУстройства: везде одинаково удобно. Стиль: оформление курса «Машук».\nВ стиле «Машук» используй фон #F4EFE6, текст #0F1720, синий #2F6CB0 для управления и красный #D3433B для акцента. Если указана палитра автора, она приоритетна.\n\nФАЙЛ И ПРОВЕРКА\nВерни автономный index.html. Включи всю разметку, стили, JavaScript и графику в файл. Не подключай CDN, сторонние шрифты и сетевые запросы. Проверь один содержательный сценарий от начала до вывода, сброс и ширину 390 px без горизонтальной прокрутки. Проверка для выбранного формата: Сверь первый показанный переход и итог после ручного и автоматического запусков. Сообщай о запуске только если действительно проверил в браузере."}</script>
+  <script>
+/* Общие инструменты живой схемы, измерения и записи наблюдений. */
+(() => {
+  'use strict';
+  const C = { ink: '#173750', blue: '#2f6cb0', aqua: '#8bcadd', pale: '#dbeaf0', line: '#b9cbd3', red: '#d3433b', amber: '#edb452', green: '#39816b', white: '#fff', paper: '#f3f6f7', night: '#142d47' };
+  const fmt = (x, d = 2) => (Number(x) || 0).toLocaleString('ru', { maximumFractionDigits: d });
+  const rad = deg => deg * Math.PI / 180;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const byId = id => document.getElementById(id);
+  function el(tag, parent, value, css) {
+    const item = document.createElement(tag);
+    if (css) item.className = css;
+    if (value !== undefined) item.textContent = value;
+    parent.append(item);
+    return item;
+  }
+  function btn(parent, label, fn, secondary = true) {
+    const b = el('button', parent, label, secondary ? 'secondary' : '');
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  class Drawing {
+    constructor(canvas) {
+      this.ctx = canvas.getContext('2d');
+      this.ctx.setTransform(2, 0, 0, 2, 0, 0);
+    }
+    clear(fill = C.paper) { this.ctx.fillStyle = fill; this.ctx.fillRect(0, 0, 660, 320); }
+    rect(x, y, w, h, fill, r = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill();
+    }
+    path(points, stroke = C.ink, width = 2, fill = '', closed = false) {
+      if (!points.length) return;
+      const c = this.ctx;
+      c.beginPath(); c.moveTo(...points[0]);
+      for (const p of points.slice(1)) c.lineTo(...p);
+      if (closed || fill) c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke && width) { c.lineWidth = width; c.strokeStyle = stroke; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+    }
+    line(x, y, u, v, color = C.ink, width = 2) { this.path([[x,y],[u,v]],color,width); }
+    ellipse(x, y, a, b, fill, edge = '', width = 2, angle = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.ellipse(x, y, a, b, angle, 0, Math.PI * 2);
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(); }
+    }
+    dot(x, y, r, fill, edge, width) { this.ellipse(x, y, r, r, fill, edge, width); }
+    text(str, x, y, size = 19, color = C.ink, align = 'left', weight = 550) {
+      const c = this.ctx;
+      c.font = weight + ' ' + size + 'px system-ui, sans-serif'; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = color; c.fillText(str, x, y);
+    }
+    arrow(a, b, color = C.blue, width = 3) {
+      const theta = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      this.path([a, b], color, width);
+      this.path([[b[0]-11*Math.cos(theta-.45), b[1]-11*Math.sin(theta-.45)],b,[b[0]-11*Math.cos(theta+.45), b[1]-11*Math.sin(theta+.45)]], color,width);
+    }
+    dashed(fn) { this.ctx.save(); this.ctx.setLineDash([5,6]); fn(); this.ctx.restore(); }
+  }
+  function axes(g, box, xs, ys, xLabel, yLabel) {
+    const [left,top,width,height] = box;
+    const pos = (x,y) => [left + (x-xs[0])/(xs.at(-1)-xs[0])*width, top + height - (y-ys[0])/(ys.at(-1)-ys[0])*height];
+    for (const x of xs) {
+      const [px,py] = pos(x,ys[0]);
+      g.line(px,top,px,py,C.pale,1); g.text(fmt(x),px,py+15,15,C.ink,'center');
+    }
+    for (const y of ys) {
+      const [px,py] = pos(xs[0],y);
+      g.line(px,py,left+width,py,C.line,1); g.text(fmt(y),px-8,py,15,C.ink,'right');
+    }
+    g.text(yLabel,left,top-17,16); g.text(xLabel,left+width,top+height+36,16,C.ink,'right');
+    return pos;
+  }
+  function seedRandom(seed) {
+    let n = seed >>> 0;
+    return () => { n = (Math.imul(n,1664525)+1013904223) >>> 0; return n/4294967296; };
+  }
+
+  function bench(title, caption, initial, draw) {
+    const s = clone(initial);
+    const model = byId('model'), controls = byId('controls'), analysis = byId('analysis');
+    el('h2', model, title);
+    const canvas = el('canvas', model);
+    canvas.width = 1320; canvas.height = 640; canvas.setAttribute('role','img'); canvas.setAttribute('aria-label',title);
+    const g = new Drawing(canvas);
+    const strip = el('dl', model, '', 'metric-strip');
+    el('p', model, caption, 'sheet-caption');
+    el('h2', controls, 'Управление');
+    const inputs = el('div', controls);
+    const actions = el('div', controls, '', 'row');
+    const conditions = [];
+    const book = el('details', analysis, '', 'notebook');
+    const summary = el('summary', book, 'Журнал наблюдений');
+    const record = el('ol', book, '', 'record-list');
+    const kind = JSON.parse(byId('lab-data').textContent).lab.id;
+    let prediction;
+    if (kind === 'experiment' || kind === 'sandbox') {
+      const field = el('label', book, 'Мой прогноз', 'field');
+      prediction = el('textarea', field); prediction.rows = 2;
+      prediction.placeholder = 'Что изменится при следующем действии?';
+    }
+    const note = el('label', book, 'Мой вывод', 'field');
+    const noteInput = el('textarea', note); noteInput.rows = 2;
+    noteInput.placeholder = 'Что изменилось и какое наблюдение это подтверждает?';
+    let timer, autoBtn, metrics = [], checks = [];
+    const sync = [];
+    function stop() {
+      clearInterval(timer); timer = undefined;
+      if (autoBtn) autoBtn.textContent = autoBtn.dataset.play;
+    }
+    function render() {
+      for (const f of sync) f();
+      g.clear();
+      const out = draw(s,g);
+      metrics = out.metrics;
+      metrics.forEach(([name,value],i) => {
+        let row = strip.children[i];
+        if (!row) { row = el('div',strip); el('dt',row); el('dd',row); }
+        row.firstChild.textContent = name; row.lastChild.textContent = value;
+      });
+      const status = byId('result');
+      if (status.textContent !== out.note) status.textContent = out.note;
+    }
+    function changed(key,value,fn) {
+      stop(); s[key] = value;
+      checks.forEach(check => check.clear(false));
+      if (fn) fn(s);
+      render();
+    }
+    function range(key, name, min, max, step, unit = '', fn) {
+      const wrap = el('label',inputs,'','field'), head = el('span',wrap,'','range-head');
+      el('span',head,name);
+      const out = el('output',head), input = el('input',wrap);
+      Object.assign(input, {type:'range',min,max,step});
+      input.setAttribute('aria-label',name);
+      input.addEventListener('input', () => changed(key,+input.value,fn));
+      sync.push(() => { input.value = s[key]; out.textContent = typeof unit === 'function' ? unit(s[key]) : fmt(s[key]) + unit; input.setAttribute('aria-valuetext',out.textContent); });
+      conditions.push(() => [name, out.textContent]);
+      return input;
+    }
+    function choice(key,name,labels,fn) {
+      const fs = el('fieldset',inputs,'','tab-options');
+      el('legend',fs,name);
+      const row = el('div',fs,'','row');
+      const buttons = labels.map((label,i) => btn(row,label,()=>changed(key,i,fn)));
+      sync.push(()=>buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s[key]))));
+      conditions.push(() => [name, labels[s[key]]]);
+      return buttons;
+    }
+    function action(name, fn, primary = false) {
+      return btn(actions,name,()=>{ stop(); checks.forEach(check=>check.clear(false)); fn(s); render(); },!primary);
+    }
+    function playback(fn, ms = 550, name = 'Авто') {
+      autoBtn = btn(actions,name,()=>{
+        if (timer !== undefined) { stop(); return; }
+        checks.forEach(check=>check.clear(false));
+        const tick = () => { const more = fn(s); render(); if (more === false) stop(); return more; };
+        if (tick() === false) return;
+        autoBtn.textContent = 'Пауза'; timer = setInterval(tick,ms);
+      });
+      autoBtn.dataset.play = name;
+    }
+    function rotate(key) {
+      let prev;
+      canvas.style.touchAction = 'pan-y';
+      canvas.addEventListener('pointerdown', e => { if (e.button !== 0) return; prev=e.clientX; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (prev === undefined) return;
+        changed(key,(Math.round(s[key]+(e.clientX-prev)*.8)+540)%360-180);
+        prev=e.clientX;
+      });
+      canvas.addEventListener('lostpointercapture',()=>{prev=undefined;});
+    }
+    function question(label, options, correct, hint) {
+      const wrap = el('div',controls,'','check-question'), field = el('label',wrap,label,'field');
+      const input = el(options ? 'select' : 'input',field);
+      if (options) for (const value of ['Выберите ответ',...options]) el('option',input,value);
+      else { input.type='number'; input.step='any'; }
+      const msg = el('p',wrap,'','quiz-feedback'); msg.setAttribute('role','status');
+      btn(wrap,'Проверить ответ',()=>{
+        const val = options ? input.selectedIndex-1 : +input.value;
+        if (options ? val < 0 : input.value.trim() === '') { msg.textContent='Сначала введите или выберите свой ответ.'; return; }
+        msg.textContent = correct(s,val) ? 'Верно. '+(typeof hint==='function'?hint(s,true):'Ответ совпадает с текущей моделью.') : (typeof hint==='function'?hint(s,false):hint);
+      });
+      checks.push({clear(reset) { msg.textContent=''; if (reset) { if (options) input.selectedIndex=0; else input.value=''; } }});
+    }
+    function finish(resetExtra) {
+      const save = btn(actions,'Записать наблюдение',()=>{
+        const entry = el('li',record);
+        el('strong',entry,metrics.map(([name,value])=>name+' — '+value).join(' · '));
+        const settings = conditions.map(read=>read()).filter(([name])=>!metrics.some(([metric])=>metric===name));
+        if (settings.length) el('p',entry,settings.map(([name,value])=>name+' — '+value).join(' · '));
+        el('p',entry,byId('result').textContent);
+        if (prediction?.value.trim()) el('p',entry,'Мой прогноз — '+prediction.value.trim());
+        summary.textContent='Журнал наблюдений ('+record.children.length+')'; book.open=true;
+      });
+      save.title='Сохранить текущие показатели в журнале';
+      btn(actions,'Сброс',()=>{
+        stop(); Object.assign(s,clone(initial)); checks.forEach(check=>check.clear(true));
+        record.replaceChildren(); noteInput.value=''; summary.textContent='Журнал наблюдений'; book.open=false;
+        if (prediction) prediction.value='';
+        if (resetExtra) resetExtra(s);
+        render();
+      });
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+      render();
+    }
+    return { s, g, canvas, inputs, render, stop, range, choice, action, playback, rotate, question, finish };
+  }
+  window.LabScenes = {};
+  window.LabStudio = { C, fmt, rad, clamp, el, btn, bench, axes, seedRandom };
+})();
+
+(() => {
+  'use strict';
+  const { C, fmt, rad, bench, axes, seedRandom } = window.LabStudio;
+
+  function flask(g,x,y,color) {
+    const outline=[[x-20,y-85],[x+20,y-85],[x+20,y-41],[x+58,y+52],[x+54,y+64],[x-54,y+64],[x-58,y+52],[x-20,y-41]];
+    g.path(outline,C.ink,3,'#f7fafb');g.path([[x-37,y],[x+37,y],[x+55,y+50],[x+51,y+60],[x-51,y+60],[x-55,y+50]],'',0,color);
+    g.line(x-23,y-85,x+23,y-85,C.ink,4);g.line(x-43,y+31,x-35,y+12,'#fff',3);
+  }
+  function reaction() {
+    const k=s=>.1*2**((s.temp-20)/10);
+    const lab=bench('Превращение A в B','Колба показывает состав смеси условных частиц. Справа — расчёт остатка A; пунктир отмечает половину исходного количества.',
+      {temp:20,t:0},(s,g)=>{
+        const rate=k(s),left=100*Math.exp(-rate*s.t),half=Math.log(2)/rate;
+        flask(g,120,159,'#c8e0e8');
+        for(let i=0;i<30;i++){const x=88+(i%6)*13,y=171+Math.floor(i/6)*10;g.dot(x,y,3.3,i<Math.round(left*.3)?C.blue:C.amber);}
+        g.text('A',91,267,19,C.blue);g.text('B',138,267,19,'#906622');
+        const p=axes(g,[247,54,343,175],[0,5,10,15,20,25,30],[0,25,50,75,100],'Время, с','Остаток A, ед.');
+        const path=Array.from({length:91},(_,i)=>p(i/3,100*Math.exp(-rate*i/3)));g.path(path,C.blue,3);
+        g.dashed(()=>g.path([p(0,50),p(30,50)],C.red,1.5));g.dot(...p(s.t,left),6,C.red);
+        return {metrics:[['Температура',s.temp+' °C'],['Начальная скорость',fmt(rate*100)+' ед./с'],['Время половины',fmt(half)+' с']],
+          note:'Время '+fmt(s.t,1)+' с. Осталось A: '+fmt(left,1)+' из 100 условных единиц. Модель задаёт температурную зависимость для этого опыта.'};
+      });
+    lab.range('temp','Температура',10,40,10,' °C',s=>s.t=0);
+    lab.range('t','Время опыта',0,30,.1,' с');
+    lab.playback(s=>{s.t=Math.min(30,+(s.t+.2).toFixed(1));return s.t<30;},100,'Запустить опыт');lab.finish();
+  }
+
+  function molecules() {
+    const symbols=['—','H','O','C'],bonds=['Нет','Одинарная','Двойная'],targets=['Вода','Углекислый газ'];
+    const colors=['#eff2f2','#d2e5e9','#d97e72','#546572'],formula=s=>s.target?'O=C=O':'H–O–H';
+    function valid(s){
+      const want=s.target?[2,3,2]:[1,2,1],n=s.target?2:1;
+      for(const [i,key] of ['left','center','right'].entries())if(s[key]!==want[i])return 'Проверьте '+['левый','центральный','правый'][i]+' атом. В этом месте нужен '+symbols[want[i]]+'.';
+      if(s.b1!==n||s.b2!==n)return 'Проверьте '+(s.b1!==n?'левую':'правую')+' связь. У этой молекулы она '+(n===2?'двойная.':'одинарная.');
+      return 'Верно. Структурная формула '+formula(s)+'.';
+    }
+    const lab=bench('Атомы и связи','Выберите атомы для трёх позиций и укажите число связей. Шары изображают атомы условно. Угол воды схематичен.',
+      {target:0,left:0,center:2,right:0,b1:0,b2:0,check:false},(s,g)=>{
+        const xy=s.center===2?[[215,215],[330,127],[445,215]]:[[180,163],[330,163],[480,163]];
+        const elements=[s.left,s.center,s.right];
+        for(let i=0;i<2;i++){
+          const level=i?s.b2:s.b1,[ax,ay]=xy[i],[bx,by]=xy[i+1];
+          if(!level){g.dashed(()=>g.line(ax,ay,bx,by,C.line,2));continue;}
+          const len=Math.hypot(bx-ax,by-ay),nx=(ay-by)/len,ny=(bx-ax)/len;
+          for(const k of level===2?[-4,4]:[0])g.line(ax+nx*k,ay+ny*k,bx+nx*k,by+ny*k,C.ink,4);
+        }
+        xy.forEach(([x,y],i)=>{const z=elements[i],r=i===1?40:29;g.dot(x,y,r,colors[z],C.ink,2);
+          g.text(z?symbols[z]:'?',x,y,30,z===3?C.white:C.ink,'center',650);});
+        g.text('Левая позиция',xy[0][0],266,16,C.ink,'center');g.text('Правая позиция',xy[2][0],266,16,C.ink,'center');
+        return {metrics:[['Цель',targets[s.target]],['Атомы',elements.map(i=>symbols[i]).join(' · ')],['Связей у центра',String(s.b1+s.b2)]],
+          note:s.check?valid(s):'Соберите структуру и проверьте именно связи между выбранными атомами.'};
+      });
+    const fresh=s=>s.check=false;
+    lab.choice('target','Собрать',targets,s=>{s.left=s.center=s.right=s.b1=s.b2=0;fresh(s);});
+    for(const [key,title] of [['left','Левый атом'],['center','Центральный атом'],['right','Правый атом']])lab.choice(key,title,symbols,fresh);
+    lab.choice('b1','Левая связь',bonds,fresh);lab.choice('b2','Правая связь',bonds,fresh);
+    lab.action('Проверить сборку',s=>s.check=true,true);lab.finish();
+  }
+
+  function ph() {
+    const names=['Лакмус','Фенолфталеин'];
+    function shade(s){
+      if(s.ind===1){
+        if(s.ph>12)return ['Вне модели','#d6dbdf'];
+        if(s.ph<8.2)return ['Бесцветный','#e5eff2'];
+        if(s.ph>=10)return ['Малиновый','#ba3871'];
+        return ['Розовый переход','#e7a4c3'];
+      }
+      if(s.ph<4.5)return ['Красный','#c35f61'];if(s.ph>8.3)return ['Синий','#6689b4'];
+      return ['Переходный фиолетовый','#9186a8'];
+    }
+    const lab=bench('Проба с индикатором','Цвет жидкости показан рядом со словесным результатом. Шкала снизу описывает среду по pH.',
+      {ph:7,ind:0},(s,g)=>{
+        const [name,color]=shade(s);flask(g,173,126,color);
+        g.text(names[s.ind],338,85,23);g.text('pH '+fmt(s.ph),338,125,35,C.ink,'left',650);
+        g.text(name,338,168,19);
+        for(let i=0;i<15;i++){const x=67+i*36;g.rect(x,240,35,15,i<7?'#d7958a':i===7?'#aebcb2':'#87a8c5');if(!(i%2))g.text(i,x+17,275,15,C.ink,'center');}
+        const x=84+s.ph*36;g.path([[x-7,229],[x+7,229],[x,237]],C.ink,1,C.ink);
+        return {metrics:[['pH',fmt(s.ph,1)],['Индикатор',names[s.ind]],['Среда',s.ph===7?'Нейтральная':s.ph<7?'Кислая':'Щелочная']],
+          note:name==='Вне модели'?'Для этого индикатора при pH выше 12 модель не задаёт однозначный цвет.':'Наблюдение: '+name.toLowerCase()+' цвет. Запишите результат и поменяйте индикатор при том же pH.'};
+      });
+    lab.range('ph','pH раствора',0,14,.1);lab.choice('ind','Индикатор',names);lab.finish();
+  }
+
+  function flora() {
+    const rate=L=>100*L/(L+25);
+    const lab=bench('Лист и отклик на свет','Длина линии на графике показывает доступный диапазон модели. Точка отмечает текущий свет и расчётный индекс фотосинтеза.',
+      {light:25},(s,g)=>{
+        g.path([[59,235],[83,214],[108,192],[135,156],[154,107],[172,75],[208,61],[219,95],[212,138],[191,175],[154,201],[103,211],[76,230]],'#457665',3,'#83b79a');
+        g.path([[62,245],[104,202],[141,168],[174,118],[201,78]],'#3d725c',3.5);
+        [[108,198,103,164],[128,180,128,142],[150,154,152,117],[128,182,158,178],[154,149,185,140],[169,129,195,118]].forEach(v=>g.line(...v,'#588c71',2));
+        g.dot(74,52,15+s.light*.06,C.amber);for(let i=0;i<Math.ceil(s.light/15);i++)g.arrow([33+i*22,79],[52+i*22,102],'#c39844',2);
+        const p=axes(g,[290,54,300,183],[0,25,50,75,100],[0,25,50,75,100],'Свет, усл. ед.','Индекс, усл. ед.');
+        g.path(Array.from({length:101},(_,i)=>p(i,rate(i))),C.green,3.5);g.dot(...p(s.light,rate(s.light)),7,C.red);
+        return {metrics:[['Освещённость',s.light+' ед.'],['Индекс',fmt(rate(s.light),1)+' ед.']],
+          note:s.light===0?'При нулевой освещённости заданная модель даёт нулевой индекс.':'При освещённости '+s.light+' условных единиц модель даёт индекс '+fmt(rate(s.light),1)+'. Сравните два одинаковых прибавления света.'};
+      });
+    lab.range('light','Освещённость',0,100,5,' ед.');lab.finish();
+  }
+
+  function mendel() {
+    const genotypes=['AA','Aa','aa'];
+    function cross(s){return [...genotypes[s.a]].flatMap(x=>[...genotypes[s.b]].map(y=>[x,y].sort().join('')));}
+    const lab=bench('Решётка Пеннета','Каждая клетка соответствует сочетанию гамет с вероятностью 25 %. Признак модельного гороха определяется одним геном.',
+      {a:0,b:2},(s,g)=>{
+        const children=cross(s),left=221,top=72;
+        for(let i=0;i<2;i++){g.text(genotypes[s.b][i],left+52+i*104,45,25,C.blue,'center');g.text(genotypes[s.a][i],left-29,top+43+i*86,25,C.ink,'center');}
+        children.forEach((child,i)=>{const x=left+i%2*104,y=top+Math.floor(i/2)*86;g.rect(x,y,100,82,child==='aa'?'#b7d5bf':'#edd79c',5);
+          g.dot(x+29,y+41,13,child==='aa'?'#57916e':'#d1a447');g.text(child,x+67,y+41,25,C.ink,'center');});
+        g.text('Гаметы родителей на верхнем и левом краях',330,278,17,C.ink,'center');
+        return {metrics:[['Родители',genotypes[s.a]+' × '+genotypes[s.b]],['AA / Aa / aa',genotypes.map(v=>children.filter(k=>k===v).length).join(' / ')]],
+          note:'Посчитайте сочетания aa из четырёх возможных и переведите долю в проценты. Это вероятности для каждого потомка.'};
+      });
+    lab.choice('a','Первый родитель',genotypes);lab.choice('b','Второй родитель',genotypes);
+    lab.question('Вероятность рецессивного признака, %',null,(s,v)=>cross(s).filter(c=>c==='aa').length*25===v,'Рецессивный признак проявляется только у aa. Одна клетка соответствует 25 %.');lab.finish();
+  }
+
+  function mitosis() {
+    const names=['Профаза','Метафаза','Анафаза','Телофаза','Цитокинез'];
+    const notes=['Четыре удвоенные хромосомы конденсируются. Каждая состоит из двух сестринских хроматид.','Четыре удвоенные хромосомы выстроились на экваторе клетки.','Сестринские хроматиды разошлись. Теперь это отдельные хромосомы, по четыре у каждого полюса.','Вокруг двух наборов формируются ядерные оболочки. Начинается разделение цитоплазмы.','Цитокинез завершён. Образовались две клетки с четырьмя хромосомами в каждой.'];
+    const lab=bench('Деление клетки','На схеме исходная клетка имеет четыре хромосомы. Показаны клеточная граница, положения полюсов и перемещения хромосом.',
+      {step:0},(s,g)=>{
+        const k=s.step;
+        if(k<3)g.ellipse(330,160,210,111,'#d9eae5','#78a797',3);
+        else if(k===3){g.path([[124,159],[136,113],[178,72],[227,57],[269,63],[311,93],[330,107],[349,93],[391,63],[433,57],[482,73],[524,114],[536,160],[524,207],[480,247],[430,263],[386,251],[351,228],[330,213],[309,228],[266,251],[222,263],[176,247],[135,201]],'#78a797',3,'#d9eae5');}
+        else {g.ellipse(213,160,104,95,'#d9eae5','#78a797',3);g.ellipse(447,160,104,95,'#d9eae5','#78a797',3);}
+        if(k===0)g.ellipse(330,160,114,78,'','#8c9ba9',2);
+        if(k>=3){for(const x of [222,438])g.ellipse(x,160,53,61,'#e4ecf1','#92a6b1',2);}
+        const colors=[C.blue,C.red,C.blue,C.red];
+        for(let i=0;i<4;i++){
+          const y=99+i*40;
+          if(k<=1){const x=k===1?330:265+(i*43)%129,cy=k===1?y:120+((i*37)%80);
+            if(k===1){g.line(149,160,x,cy,'#9ab4aa');g.line(511,160,x,cy,'#9ab4aa');}
+            g.line(x-8,cy-12,x+8,cy+12,colors[i],4);g.line(x+8,cy-12,x-8,cy+12,colors[i],4);
+          } else {
+            for(const dir of [-1,1]){
+              const x=k===2?330+dir*(65+i*5):330+dir*108+(i%2)*18-9, cy=k===2?y:119+i*26;
+              if(k===2)g.line(330+dir*180,160,x,cy,'#9ab4aa');
+              g.path([[x-dir*8,cy-8],[x,cy],[x-dir*8,cy+8]],colors[i],4);
+            }
+          }
+        }
+        if(k===1||k===2){g.dot(149,160,7,C.amber);g.dot(511,160,7,C.amber);}
+        return {metrics:[['Стадия',names[k]],['Клетки',k<4?'1':'2'],['Хромосомы',k<2?'4 удвоенные':k<4?'4 у каждого полюса':'4 в каждой клетке']],note:notes[k]};
+      });
+    lab.choice('step','Стадия',names);
+    const next=s=>{s.step=Math.min(4,s.step+1);return s.step<4;};
+    lab.action('Следующий шаг',next,true);lab.playback(next,1200);lab.finish();
+  }
+
+  function ecology() {
+    const cols=20,rows=12;
+    function population(s){
+      const rng=seedRandom(409),cells=Array.from({length:cols*rows},(_,i)=>i);
+      for(let i=cells.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+      let rabbits=new Set(cells.slice(0,s.start)),foxes=cells.slice(80,86).map(p=>({p,e:6}));
+      const history=[[rabbits.size,foxes.length]];
+      function neighbors(p){const x=p%cols,y=Math.floor(p/cols);return [y*cols+(x+1)%cols,y*cols+(x+cols-1)%cols,((y+1)%rows)*cols+x,((y+rows-1)%rows)*cols+x];}
+      const pick=arr=>arr[Math.floor(rng()*arr.length)];
+      for(let t=1;t<=s.step;t++){
+        const moved=new Set(rabbits);
+        for(const r of rabbits){moved.delete(r);const dest=neighbors(r).filter(q=>!moved.has(q));moved.add(dest.length?pick(dest):r);}
+        rabbits=moved;
+        if(t%4===0){for(const r of [...rabbits]){const free=neighbors(r).filter(q=>!rabbits.has(q));if(free.length)rabbits.add(pick(free));}}
+        foxes=foxes.filter(f=>{const options=neighbors(f.p),food=options.filter(q=>rabbits.has(q));f.p=pick(food.length?food:options);f.e--;if(rabbits.delete(f.p))f.e+=s.rule?8:4;return f.e>0;});
+        if(t%5===0){
+          const young=[];
+          for(const fox of foxes)if(fox.e>=15){
+            const energy=Math.floor(fox.e/2);fox.e-=energy;young.push({p:fox.p,e:energy});
+          }
+          foxes.push(...young);
+        }
+        history.push([rabbits.size,foxes.length]);
+      }
+      return {rabbits,foxes,history};
+    }
+    const lab=bench('Поляна и популяции','Светлые кружки — зайцы, тёмные треугольники — лисы. У каждого зверя своё положение. График справа хранит ход этого прогона.',
+      {start:36,rule:0,step:0},(s,g)=>{
+        const {rabbits,foxes,history}=population(s);
+        g.rect(17,38,347,243,'#d9e7d8',8);
+        const xy=p=>[29+(p%cols)*17,57+Math.floor(p/cols)*18];
+        for(let i=0;i<45;i++){const x=25+(i*73)%330,y=53+(i*53)%209;g.line(x,y,x+2,y-5,'#b5cdb5',1);}
+        for(const r of rabbits){const [x,y]=xy(r);g.dot(x,y,4.3,'#faf8e7','#719078',1);g.line(x,y-3,x-1,y-7,'#7e9780',1.3);}
+        for(const f of foxes){const [x,y]=xy(f.p);g.path([[x-5,y-4],[x-2,y-7],[x,y-3],[x+4,y-7],[x+6,y-2],[x,y+6]],'#613f36',1,'#bf7357');}
+        const max=Math.max(40,Math.ceil(Math.max(...history.flat())/40)*40);
+        const p=axes(g,[418,69,198,149],[0,Math.max(10,s.step)/2,Math.max(10,s.step)],[0,max/2,max],'Шаг','Особей');
+        for(const [k,color] of [[0,C.green],[1,C.red]]){const points=history.map((v,i)=>p(i,v[k]));g.path(points,color,3);g.dot(...points.at(-1),4,color);}
+        return {metrics:[['Шаг',String(s.step)],['Зайцы',String(rabbits.size)],['Лисы',String(foxes.length)],['Питание',(s.rule?8:4)+' тактов']],
+          note:'Зелёная линия — зайцы, коралловая — лисы. Сохраните показатели перед сменой правила: сравнивайте прогоны на одинаковом шаге.'};
+      });
+    lab.range('start','Зайцев на старте',12,60,6,'',s=>s.step=0);
+    lab.choice('rule','Энергия за добычу',['4 такта','8 тактов'],s=>s.step=0);
+    const next=s=>{s.step=Math.min(60,s.step+1);return s.step<60;};
+    lab.action('Шаг',next,true);lab.playback(next,430,'Запустить');lab.action('Повторить с той же поляны',s=>s.step=0);lab.finish();
+  }
+  Object.assign(window.LabScenes,{'reaction-rate':reaction,molecules,'ph-indicators':ph,'predator-prey':ecology,photosynthesis:flora,mendel,mitosis});
+})();
+
+/* Интерактивные учебные примеры для форматов из data-digital-labs.js. */
+(() => {
+  'use strict';
+
+  const embedded = document.getElementById('lab-data');
+  const artifact = embedded ? JSON.parse(embedded.textContent) : null;
+  const source = artifact ? '<!doctype html>\n' + document.documentElement.outerHTML : '';
+  const labs = window.DIGITAL_LABS || [];
+  const labPath = slug => 'lab-results/' + encodeURIComponent(slug) + '/index.html';
+
+  if (!artifact) {
+    const slug = new URLSearchParams(location.search).get('lab');
+    const examples = labs.flatMap(type => type.examples);
+    if (examples.some(item => item.slug === slug)) {
+      location.replace('./' + labPath(slug));
+      return;
+    }
+    document.getElementById('title').textContent = 'Примеры лабораторий';
+    document.getElementById('goal').textContent = 'Откройте опыт или возьмите его данные для собственного конструктора.';
+    const gallery = document.getElementById('gallery');
+    gallery.hidden = false;
+    for (const type of labs) {
+      const section = document.createElement('section');
+      const title = document.createElement('h2');
+      title.textContent = type.l;
+      const grid = document.createElement('div');
+      grid.className = 'study-grid';
+      for (const sample of type.examples) {
+        const card = document.createElement('a');
+        card.href = './' + labPath(sample.slug);
+        const img = document.createElement('img');
+        img.src = './img/lab-scenes/' + sample.slug + '.webp';
+        img.alt = '';
+        img.loading = 'lazy';
+        const name = document.createElement('strong');
+        name.textContent = sample.topic;
+        const meta = document.createElement('span');
+        meta.textContent = [sample.subject, sample.audience].filter(Boolean).join(' · ');
+        card.append(img, name, meta);
+        grid.append(card);
+      }
+      section.append(title, grid);
+      gallery.append(section);
+    }
+    return;
+  }
+  const { lab } = artifact;
+  const { sample } = lab;
+  document.title = sample.topic + ' · Цифровая лаборатория';
+  for (const [id, content] of Object.entries({
+    title: sample.topic, type: [sample.subject, sample.audience, lab.l].filter(Boolean).join(' · '),
+    goal: 'После опыта вы сможете ' + sample.outcome[0].toLowerCase() + sample.outcome.slice(1).replace(/[.!?]$/, '') + '.',
+    exercise: sample.activity, facts: sample.content, expected: sample.expected, prompt: artifact.prompt,
+  })) document.getElementById(id).textContent = content;
+  document.getElementById('layout').hidden = false;
+  document.getElementById('support').hidden = false;
+  document.getElementById('prompt-panel').hidden = false;
+  const published = location.pathname.endsWith('/' + labPath(sample.slug));
+  const back = document.getElementById('back');
+  const download = document.getElementById('download');
+  back.hidden = !published;
+  if (published) back.href = '../../index.html#/developer/digital-labs/' + lab.id + '/' + sample.slug;
+  download.href = URL.createObjectURL(new Blob([source], { type: 'text/html;charset=utf-8' }));
+  download.hidden = false;
+  document.getElementById('copy-prompt').addEventListener('click', async () => {
+    const status = document.getElementById('copied');
+    try {
+      await navigator.clipboard.writeText(artifact.prompt);
+      status.textContent = 'Промпт скопирован.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById('prompt'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      status.textContent = document.execCommand('copy') ? 'Промпт скопирован.' : 'Текст выделен. Нажмите Ctrl+C или ⌘C.';
+    }
+  });
+  window.LabScenes[sample.slug]();
+})();
+  </script>
+</body>
+</html>

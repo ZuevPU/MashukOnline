@@ -1,0 +1,60 @@
+/* Общая рабочая поверхность автономных лабораторий. */
+:root { --line: #dddcd7; --navy: #163657; --blue: #2f6cb0; --red: #d3433b; }
+body { background: #f4efe6; color: #0f1720; }
+.shell { max-width: 1256px; padding: clamp(16px, 3vw, 40px); }
+.topline { margin-bottom: 20px; }
+.back { font-size: .91rem; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.intro { background: none; border: none; padding: 0; }
+.intro .type { color: #525e66; font-size: .9rem; font-weight: 550; }
+.intro h1 { color: #101b25; margin: 5px 0 6px; line-height: 1.1; font-size: clamp(1.55rem, 2.5vw, 2rem); }
+.goal { font-size: 1rem; max-width: 80ch; color: #36444d; }
+.challenge { grid-template-columns: auto 1fr; column-gap: 18px; margin: 16px 0 0; padding: 12px 18px; background: #fbf9f4; border: 0; border-radius: 8px; }
+.challenge h2 { font-size: 1rem; }
+.workbench { gap: 0; grid-template-columns: minmax(0, 1.8fr) minmax(260px, .92fr); background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.workbench .panel { border: none; border-radius: 0; padding: clamp(14px, 1.7vw, 24px); }
+.workbench .controls-slot:not(:empty) { border-left: 1px solid var(--line); align-self: stretch; }
+.panel h2 { font-size: 1.15rem; margin-bottom: .8rem; color: #132e48; }
+.workbench canvas { background: #f3f6f7; border: 0; border-radius: 8px; }
+.sheet-caption, .study-note { margin: .55rem 0 0; font-size: .9rem; color: #495862; }
+.status { font-size: 1rem; font-weight: 550; padding: 10px 15px; background: #e6eff3; border-radius: 0 6px 6px 0; }
+.field { margin-bottom: .75rem; }
+select, .field input[type=number], textarea { border-color: #9facb4; border-radius: 6px; }
+input[type=range] { cursor: pointer; }
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 9px 15px; margin: 13px 0 0; }
+.metric-strip div, .metric-strip dd { margin: 0; }
+.metric-strip dt { font-size: .82rem; color: #4a5862; }
+.metric-strip dd { color: #153959; font-size: clamp(1.1rem, 1.8vw, 1.52rem); font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere; }
+.tab-options { border: 0; padding: 0; margin: 0 0 12px; }
+.tab-options legend, .range-head { color: #24384a; font-weight: 650; }
+.tab-options legend { padding: 0; margin-bottom: .35rem; }
+.tab-options .row { margin: 0; gap: 5px; }
+.tab-options button { min-height: 44px; padding: .3rem .65rem; }
+.tab-options button[aria-pressed=true] { color: #fff; background: var(--blue); }
+.range-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.range-head output { color: var(--blue); font-variant-numeric: tabular-nums; }
+.notebook { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 5px 15px; }
+.notebook summary { display: flex; align-items: center; min-height: 44px; }
+.notebook summary::before { content: '›'; margin-right: .55em; }
+.notebook[open] summary::before { transform: rotate(90deg); }
+.record-list { padding-left: 1.4rem; }
+.record-list li { margin: .5rem 0; }
+.quiz-feedback { color: var(--navy); font-weight: 580; }
+.check-question { border-top: 1px solid var(--line); padding-top: .85rem; margin-top: 1rem; }
+.check-question .field { margin-bottom: .4rem; }
+.support details, .prompt { padding: 8px 15px; }
+summary { align-content: center; min-height: 44px; }
+.gallery { display: grid; gap: 28px; margin-top: 22px; }
+.study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+.study-grid a { background: white; color: var(--navy); border-radius: 10px; padding: 10px 12px 14px; text-decoration: none; }
+.study-grid a:hover { outline: 2px solid var(--blue); }
+.study-grid img { width: 100%; aspect-ratio: 2; object-fit: contain; border-radius: 6px; }
+.study-grid strong, .study-grid span { display: block; }
+.study-grid span { font-size: .86rem; color: #495862; }
+@media (max-width: 780px) {
+  .workbench, .challenge { grid-template-columns: minmax(0, 1fr); }
+  .challenge { gap: 3px; }
+  .workbench .controls-slot:not(:empty) { border-left: none; border-top: 1px solid var(--line); }
+  .metric-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); }
+  .topline { margin-bottom: 12px; }
+}

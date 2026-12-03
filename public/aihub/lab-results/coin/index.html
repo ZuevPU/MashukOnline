@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Монетка и закон больших чисел</title>
+  <style>
+    :root {
+      color-scheme: light; --ink: #0f1720; --navy: #143b69; --blue: #2f6cb0;
+      --red: #b8352e; --paper: #f4efe6; --line: #d8e1e8; --sky: #c7e6f8; --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+    .shell { max-width: 1240px; margin: auto; padding: clamp(1rem, 3.6vw, 3rem); }
+    .topline { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+    .back { color: var(--navy); font-weight: 650; text-underline-offset: .22em; }
+    .intro { padding: clamp(1.15rem, 2.5vw, 1.8rem); border: 1px solid #b4d7ef; border-inline-start: 5px solid var(--blue); border-radius: 12px; background: #e2f0fa; }
+    h1, h2, h3 { color: var(--navy); line-height: 1.14; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.45rem, 3.25vw, 2rem); max-width: 34ch; margin: .3rem 0 .65rem; letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); margin: 0 0 .75rem; }
+    h3 { font-size: 1rem; margin: 0 0 .35rem; }
+    p { margin: .4rem 0; overflow-wrap: anywhere; }
+    .type { color: var(--navy); font-size: .9rem; font-weight: 750; }
+    .goal { max-width: 66ch; font-size: clamp(1rem, 2vw, 1.15rem); }
+    .challenge { margin: 1.25rem 0 1rem; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .45rem 1rem; align-items: baseline; padding: .8rem 1rem; border-left: 3px solid var(--red); background: #fffaf4; }
+    .challenge h2, .challenge p { margin: 0; }
+    .layout { display: grid; gap: 1rem; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr); gap: 1rem; }
+    .workbench:not(:has(.controls-slot > *)) { grid-template-columns: minmax(0, 1fr); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: clamp(.8rem, 2.2vw, 1.5rem); min-width: 0; }
+    .controls-slot:empty, #analysis:empty { display: none; }
+    #analysis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
+    .field { display: grid; gap: .35rem; margin-bottom: .8rem; font-weight: 650; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .75rem 0; }
+    button, input, select, textarea { font: inherit; }
+    .button, button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .5rem .8rem; color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 7px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    button[aria-pressed='false'], .button.secondary, button.secondary { background: #fff; color: var(--navy); border-color: #9eb4c8; }
+    button[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); }
+    button:hover, .button:hover { border-color: var(--blue); }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    textarea, select, input[type='number'] { width: 100%; min-height: 44px; padding: .45rem; border: 1px solid #8191a2; border-radius: 5px; color: var(--ink); background: #fff; }
+    input[type='range'] { width: 100%; min-height: 42px; accent-color: var(--blue); }
+    input[type='checkbox'] { width: 1.2em; height: 1.2em; accent-color: var(--blue); vertical-align: middle; }
+    canvas { display: block; width: 100%; height: auto; background: #f4f8fb; border: 1px solid var(--line); border-radius: 8px; }
+    .sheet-caption { color: #41556a; font-size: .9rem; margin-top: .55rem; }
+    .status { margin: 0; padding: .8rem 1rem; border-left: 3px solid var(--blue); background: #eaf3fa; color: var(--navy); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .status:empty { display: none; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; font-weight: 800; }
+    td, th { padding: .55rem .35rem; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .strip button { flex: 1 1 2.5rem; }
+    .strip .bit { flex-direction: column; gap: .25rem; min-height: 72px; }
+    .bit::before { content: ''; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid currentColor; }
+    .bit[aria-pressed='true']::before { color: #fff2b3; background: #ffc34f; }
+    .sort-bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: .55rem; min-height: 175px; padding: 0; list-style: none; }
+    .sort-bars li { display: grid; place-items: end center; min-height: calc(var(--value) * 30px); padding: .45rem; border-radius: 7px 7px 0 0; background: #c7e6f8; color: var(--navy); font-weight: 800; }
+    .sort-bars .pair-active { background: var(--blue); color: #fff; }
+    .step-log { padding-inline-start: 1.35rem; }
+    .annotation { margin-bottom: .7rem; }
+    .cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; margin-bottom: 1rem; }
+    .cells button { padding-inline: 0; }
+    .cells button:disabled { opacity: 1; }
+    .automaton-history { display: grid; gap: .28rem; }
+    .history-row { display: grid; grid-template-columns: 1.5rem repeat(15, minmax(0, 1fr)); gap: .14rem; align-items: center; }
+    .history-row span:not(:first-child) { min-width: 0; aspect-ratio: 1; max-height: 1.2rem; border: 1px solid #b1c5d7; border-radius: 2px; background: #f4f8fc; }
+    .history-row .on:not(:first-child) { background: var(--blue); border-color: var(--blue); }
+    blockquote { margin: .5rem 0; padding-inline-start: .8rem; border-left: 3px solid var(--blue); color: var(--navy); }
+    .toolbar label { display: inline-flex; align-items: center; min-height: 44px; gap: .2rem; margin-right: .25rem; }
+    .cue { padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: #f4f8fb; }
+    .support { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .8rem; align-items: start; margin-top: 1rem; }
+    details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: .65rem .85rem; }
+    summary { cursor: pointer; color: var(--navy); font-weight: 750; min-height: 32px; }
+    details p { margin-top: .55rem; }
+    .prompt { margin-top: 1rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .95rem/1.55 system-ui, sans-serif; }
+    .type-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); list-style: none; padding: 0; gap: .75rem; }
+    .type-list a { display: block; height: 100%; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    @media (max-width: 780px) {
+      .workbench { grid-template-columns: minmax(0, 1fr); }
+      .challenge { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <style>
+/* Общая рабочая поверхность автономных лабораторий. */
+:root { --line: #dddcd7; --navy: #163657; --blue: #2f6cb0; --red: #d3433b; }
+body { background: #f4efe6; color: #0f1720; }
+.shell { max-width: 1256px; padding: clamp(16px, 3vw, 40px); }
+.topline { margin-bottom: 20px; }
+.back { font-size: .91rem; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.intro { background: none; border: none; padding: 0; }
+.intro .type { color: #525e66; font-size: .9rem; font-weight: 550; }
+.intro h1 { color: #101b25; margin: 5px 0 6px; line-height: 1.1; font-size: clamp(1.55rem, 2.5vw, 2rem); }
+.goal { font-size: 1rem; max-width: 80ch; color: #36444d; }
+.challenge { grid-template-columns: auto 1fr; column-gap: 18px; margin: 16px 0 0; padding: 12px 18px; background: #fbf9f4; border: 0; border-radius: 8px; }
+.challenge h2 { font-size: 1rem; }
+.workbench { gap: 0; grid-template-columns: minmax(0, 1.8fr) minmax(260px, .92fr); background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.workbench .panel { border: none; border-radius: 0; padding: clamp(14px, 1.7vw, 24px); }
+.workbench .controls-slot:not(:empty) { border-left: 1px solid var(--line); align-self: stretch; }
+.panel h2 { font-size: 1.15rem; margin-bottom: .8rem; color: #132e48; }
+.workbench canvas { background: #f3f6f7; border: 0; border-radius: 8px; }
+.sheet-caption, .study-note { margin: .55rem 0 0; font-size: .9rem; color: #495862; }
+.status { font-size: 1rem; font-weight: 550; padding: 10px 15px; background: #e6eff3; border-radius: 0 6px 6px 0; }
+.field { margin-bottom: .75rem; }
+select, .field input[type=number], textarea { border-color: #9facb4; border-radius: 6px; }
+input[type=range] { cursor: pointer; }
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 9px 15px; margin: 13px 0 0; }
+.metric-strip div, .metric-strip dd { margin: 0; }
+.metric-strip dt { font-size: .82rem; color: #4a5862; }
+.metric-strip dd { color: #153959; font-size: clamp(1.1rem, 1.8vw, 1.52rem); font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere; }
+.tab-options { border: 0; padding: 0; margin: 0 0 12px; }
+.tab-options legend, .range-head { color: #24384a; font-weight: 650; }
+.tab-options legend { padding: 0; margin-bottom: .35rem; }
+.tab-options .row { margin: 0; gap: 5px; }
+.tab-options button { min-height: 44px; padding: .3rem .65rem; }
+.tab-options button[aria-pressed=true] { color: #fff; background: var(--blue); }
+.range-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.range-head output { color: var(--blue); font-variant-numeric: tabular-nums; }
+.notebook { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 5px 15px; }
+.notebook summary { display: flex; align-items: center; min-height: 44px; }
+.notebook summary::before { content: '›'; margin-right: .55em; }
+.notebook[open] summary::before { transform: rotate(90deg); }
+.record-list { padding-left: 1.4rem; }
+.record-list li { margin: .5rem 0; }
+.quiz-feedback { color: var(--navy); font-weight: 580; }
+.check-question { border-top: 1px solid var(--line); padding-top: .85rem; margin-top: 1rem; }
+.check-question .field { margin-bottom: .4rem; }
+.support details, .prompt { padding: 8px 15px; }
+summary { align-content: center; min-height: 44px; }
+.gallery { display: grid; gap: 28px; margin-top: 22px; }
+.study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+.study-grid a { background: white; color: var(--navy); border-radius: 10px; padding: 10px 12px 14px; text-decoration: none; }
+.study-grid a:hover { outline: 2px solid var(--blue); }
+.study-grid img { width: 100%; aspect-ratio: 2; object-fit: contain; border-radius: 6px; }
+.study-grid strong, .study-grid span { display: block; }
+.study-grid span { font-size: .86rem; color: #495862; }
+@media (max-width: 780px) {
+  .workbench, .challenge { grid-template-columns: minmax(0, 1fr); }
+  .challenge { gap: 3px; }
+  .workbench .controls-slot:not(:empty) { border-left: none; border-top: 1px solid var(--line); }
+  .metric-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); }
+  .topline { margin-bottom: 12px; }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topline" aria-label="Пример лаборатории">
+      <a id="back" class="back" href="./index.html#/developer/digital-labs">‹ Конструктор лабораторий</a>
+      <a id="download" class="button secondary" download="index.html" hidden>Скачать HTML</a>
+    </nav>
+    <header class="intro">
+      <p class="type" id="type"></p>
+      <h1 id="title">Цифровые лаборатории</h1>
+      <p class="goal" id="goal"></p>
+    </header>
+    <div id="gallery" class="gallery" hidden></div>
+    <div id="layout" class="layout" hidden>
+      <section class="challenge" aria-labelledby="exercise-title">
+        <h2 id="exercise-title">Что проверить</h2>
+        <p id="exercise"></p>
+      </section>
+      <div class="workbench">
+        <section class="panel" id="model" aria-label="Интерактивная модель"></section>
+        <aside class="panel controls-slot" id="controls" aria-label="Параметры и управление"></aside>
+      </div>
+      <p class="status" id="result" aria-live="polite"></p>
+      <div id="analysis"></div>
+    </div>
+    <div class="support" id="support" hidden>
+      <details><summary>Модель и допущения</summary><p id="facts"></p></details>
+      <details><summary>Контрольный ответ</summary><p id="expected"></p></details>
+    </div>
+    <details id="prompt-panel" class="prompt" hidden>
+      <summary>Промпт этого примера</summary>
+      <button type="button" id="copy-prompt" class="secondary">Скопировать промпт</button>
+      <span id="copied" role="status"></span>
+      <pre id="prompt"></pre>
+    </details>
+  </main>
+  <script id="lab-data" type="application/json">{"lab":{"id":"measurements","l":"Обработка данных","sample":{"slug":"coin","engine":"math","topic":"Монетка и закон больших чисел","subject":"Вероятность и статистика","audience":"7 класс","outcome":"Различать вероятность и относительную частоту события.","activity":"Сделайте 10, затем ещё 90 бросков. Сравните доли орлов с 0,5. Попробуйте другую серию.","content":"Модель честной монеты, вероятность орла 0,5 в каждом независимом испытании. Относительная частота = число орлов / число бросков. Используй воспроизводимый псевдослучайный ряд и возможность сменить серию.","scene":"Линия частоты по ходу серии, отметка 0,5 и последние результаты. Для пустой серии частота ещё не определена.","expected":"После 10 и 90 дополнительных бросков всего 100. Орлы и решки в сумме дают 100. Отдельная серия не обязана дать ровно 50 орлов или приближаться к 0,5 на каждом шаге."}},"prompt":"Создай готовую учебную лабораторию «Монетка и закон больших чисел» (Обработка данных).\nАудитория: 7 класс\nПредмет или область: Вероятность и статистика\nПосле работы участник сможет: Различать вероятность и относительную частоту события.\nЗадание участнику: Сделайте 10, затем ещё 90 бросков. Сравните доли орлов с 0,5. Попробуйте другую серию.\n\nМОДЕЛЬ\nМодель честной монеты, вероятность орла 0,5 в каждом независимом испытании. Относительная частота = число орлов / число бросков. Используй воспроизводимый псевдослучайный ряд и возможность сменить серию.\nКонтрольный сценарий и эталон: После 10 и 90 дополнительных бросков всего 100. Орлы и решки в сумме дают 100. Отдельная серия не обязана дать ровно 50 орлов или приближаться к 0,5 на каждом шаге.\nСохрани модель, единицы, ограничения и числа автора. Отдели допущения от наблюдений. Если формулы или исходные данные не указаны, отметь [уточнить] именно в месте, где их нужно ввести. Не заменяй отсутствующую закономерность выдуманной.\n\nДЕЙСТВИЯ И РЕЗУЛЬТАТ\n— Прими и проверь ввод. По одной таблице построй график и посчитай заданные показатели.\n— Пустые и неверные данные обработай явно; пересчитай после изменения.\nУстройство сцены: Линия частоты по ходу серии, отметка 0,5 и последние результаты. Для пустой серии частота ещё не определена.\nПроведи участника от вопроса через одно понятное первое действие к наблюдению и собственному выводу. Для сравнения сохрани показатели каждого опыта вместе с его условиями. Для прогноза или сборки дай проверить свой ответ и исправить конкретную ошибку. Контрольный ответ открывается отдельно по желанию.\n\nЭКРАН\nДай основное место установке, схеме или данным. На широком экране расположи управление рядом с визуализацией, на телефоне сохрани порядок «задание → визуализация → управление → результат». Показывай значения, единицы и обратную связь рядом с объектом, к которому они относятся. Кнопки и интерактивные объекты должны работать мышью, касанием и клавиатурой. Для анимации дай паузу, звук запускай только действием. Графики сопровождай шкалами, единицами и текстовым представлением ключевых значений.\nНарисуй узнаваемые детали объекта в его исходном состоянии. Покажи непосредственно на нём, где действует изменяемая величина. Пересчитывай изображение, показания и обратную связь из одного состояния. В пошаговом процессе выдели текущее действие. В двух проекциях синхронизируй объект и момент времени. Подпиши принятую условность масштаба или набора данных.\nУстройства: везде одинаково удобно. Стиль: оформление курса «Машук».\nВ стиле «Машук» используй фон #F4EFE6, текст #0F1720, синий #2F6CB0 для управления и красный #D3433B для акцента. Если указана палитра автора, она приоритетна.\n\nФАЙЛ И ПРОВЕРКА\nВерни автономный index.html. Включи всю разметку, стили, JavaScript и графику в файл. Не подключай CDN, сторонние шрифты и сетевые запросы. Проверь один содержательный сценарий от начала до вывода, сброс и ширину 390 px без горизонтальной прокрутки. Проверка для выбранного формата: Вручную пересчитай показатель из одного набора. После добавления значения проверь итог и график. Если серия пуста, отдели отсутствие измерений от нулевого результата. Сообщай о запуске только если действительно проверил в браузере."}</script>
+  <script>
+/* Общие инструменты живой схемы, измерения и записи наблюдений. */
+(() => {
+  'use strict';
+  const C = { ink: '#173750', blue: '#2f6cb0', aqua: '#8bcadd', pale: '#dbeaf0', line: '#b9cbd3', red: '#d3433b', amber: '#edb452', green: '#39816b', white: '#fff', paper: '#f3f6f7', night: '#142d47' };
+  const fmt = (x, d = 2) => (Number(x) || 0).toLocaleString('ru', { maximumFractionDigits: d });
+  const rad = deg => deg * Math.PI / 180;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const byId = id => document.getElementById(id);
+  function el(tag, parent, value, css) {
+    const item = document.createElement(tag);
+    if (css) item.className = css;
+    if (value !== undefined) item.textContent = value;
+    parent.append(item);
+    return item;
+  }
+  function btn(parent, label, fn, secondary = true) {
+    const b = el('button', parent, label, secondary ? 'secondary' : '');
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  class Drawing {
+    constructor(canvas) {
+      this.ctx = canvas.getContext('2d');
+      this.ctx.setTransform(2, 0, 0, 2, 0, 0);
+    }
+    clear(fill = C.paper) { this.ctx.fillStyle = fill; this.ctx.fillRect(0, 0, 660, 320); }
+    rect(x, y, w, h, fill, r = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill();
+    }
+    path(points, stroke = C.ink, width = 2, fill = '', closed = false) {
+      if (!points.length) return;
+      const c = this.ctx;
+      c.beginPath(); c.moveTo(...points[0]);
+      for (const p of points.slice(1)) c.lineTo(...p);
+      if (closed || fill) c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke && width) { c.lineWidth = width; c.strokeStyle = stroke; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+    }
+    line(x, y, u, v, color = C.ink, width = 2) { this.path([[x,y],[u,v]],color,width); }
+    ellipse(x, y, a, b, fill, edge = '', width = 2, angle = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.ellipse(x, y, a, b, angle, 0, Math.PI * 2);
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(); }
+    }
+    dot(x, y, r, fill, edge, width) { this.ellipse(x, y, r, r, fill, edge, width); }
+    text(str, x, y, size = 19, color = C.ink, align = 'left', weight = 550) {
+      const c = this.ctx;
+      c.font = weight + ' ' + size + 'px system-ui, sans-serif'; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = color; c.fillText(str, x, y);
+    }
+    arrow(a, b, color = C.blue, width = 3) {
+      const theta = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      this.path([a, b], color, width);
+      this.path([[b[0]-11*Math.cos(theta-.45), b[1]-11*Math.sin(theta-.45)],b,[b[0]-11*Math.cos(theta+.45), b[1]-11*Math.sin(theta+.45)]], color,width);
+    }
+    dashed(fn) { this.ctx.save(); this.ctx.setLineDash([5,6]); fn(); this.ctx.restore(); }
+  }
+  function axes(g, box, xs, ys, xLabel, yLabel) {
+    const [left,top,width,height] = box;
+    const pos = (x,y) => [left + (x-xs[0])/(xs.at(-1)-xs[0])*width, top + height - (y-ys[0])/(ys.at(-1)-ys[0])*height];
+    for (const x of xs) {
+      const [px,py] = pos(x,ys[0]);
+      g.line(px,top,px,py,C.pale,1); g.text(fmt(x),px,py+15,15,C.ink,'center');
+    }
+    for (const y of ys) {
+      const [px,py] = pos(xs[0],y);
+      g.line(px,py,left+width,py,C.line,1); g.text(fmt(y),px-8,py,15,C.ink,'right');
+    }
+    g.text(yLabel,left,top-17,16); g.text(xLabel,left+width,top+height+36,16,C.ink,'right');
+    return pos;
+  }
+  function seedRandom(seed) {
+    let n = seed >>> 0;
+    return () => { n = (Math.imul(n,1664525)+1013904223) >>> 0; return n/4294967296; };
+  }
+
+  function bench(title, caption, initial, draw) {
+    const s = clone(initial);
+    const model = byId('model'), controls = byId('controls'), analysis = byId('analysis');
+    el('h2', model, title);
+    const canvas = el('canvas', model);
+    canvas.width = 1320; canvas.height = 640; canvas.setAttribute('role','img'); canvas.setAttribute('aria-label',title);
+    const g = new Drawing(canvas);
+    const strip = el('dl', model, '', 'metric-strip');
+    el('p', model, caption, 'sheet-caption');
+    el('h2', controls, 'Управление');
+    const inputs = el('div', controls);
+    const actions = el('div', controls, '', 'row');
+    const conditions = [];
+    const book = el('details', analysis, '', 'notebook');
+    const summary = el('summary', book, 'Журнал наблюдений');
+    const record = el('ol', book, '', 'record-list');
+    const kind = JSON.parse(byId('lab-data').textContent).lab.id;
+    let prediction;
+    if (kind === 'experiment' || kind === 'sandbox') {
+      const field = el('label', book, 'Мой прогноз', 'field');
+      prediction = el('textarea', field); prediction.rows = 2;
+      prediction.placeholder = 'Что изменится при следующем действии?';
+    }
+    const note = el('label', book, 'Мой вывод', 'field');
+    const noteInput = el('textarea', note); noteInput.rows = 2;
+    noteInput.placeholder = 'Что изменилось и какое наблюдение это подтверждает?';
+    let timer, autoBtn, metrics = [], checks = [];
+    const sync = [];
+    function stop() {
+      clearInterval(timer); timer = undefined;
+      if (autoBtn) autoBtn.textContent = autoBtn.dataset.play;
+    }
+    function render() {
+      for (const f of sync) f();
+      g.clear();
+      const out = draw(s,g);
+      metrics = out.metrics;
+      metrics.forEach(([name,value],i) => {
+        let row = strip.children[i];
+        if (!row) { row = el('div',strip); el('dt',row); el('dd',row); }
+        row.firstChild.textContent = name; row.lastChild.textContent = value;
+      });
+      const status = byId('result');
+      if (status.textContent !== out.note) status.textContent = out.note;
+    }
+    function changed(key,value,fn) {
+      stop(); s[key] = value;
+      checks.forEach(check => check.clear(false));
+      if (fn) fn(s);
+      render();
+    }
+    function range(key, name, min, max, step, unit = '', fn) {
+      const wrap = el('label',inputs,'','field'), head = el('span',wrap,'','range-head');
+      el('span',head,name);
+      const out = el('output',head), input = el('input',wrap);
+      Object.assign(input, {type:'range',min,max,step});
+      input.setAttribute('aria-label',name);
+      input.addEventListener('input', () => changed(key,+input.value,fn));
+      sync.push(() => { input.value = s[key]; out.textContent = typeof unit === 'function' ? unit(s[key]) : fmt(s[key]) + unit; input.setAttribute('aria-valuetext',out.textContent); });
+      conditions.push(() => [name, out.textContent]);
+      return input;
+    }
+    function choice(key,name,labels,fn) {
+      const fs = el('fieldset',inputs,'','tab-options');
+      el('legend',fs,name);
+      const row = el('div',fs,'','row');
+      const buttons = labels.map((label,i) => btn(row,label,()=>changed(key,i,fn)));
+      sync.push(()=>buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s[key]))));
+      conditions.push(() => [name, labels[s[key]]]);
+      return buttons;
+    }
+    function action(name, fn, primary = false) {
+      return btn(actions,name,()=>{ stop(); checks.forEach(check=>check.clear(false)); fn(s); render(); },!primary);
+    }
+    function playback(fn, ms = 550, name = 'Авто') {
+      autoBtn = btn(actions,name,()=>{
+        if (timer !== undefined) { stop(); return; }
+        checks.forEach(check=>check.clear(false));
+        const tick = () => { const more = fn(s); render(); if (more === false) stop(); return more; };
+        if (tick() === false) return;
+        autoBtn.textContent = 'Пауза'; timer = setInterval(tick,ms);
+      });
+      autoBtn.dataset.play = name;
+    }
+    function rotate(key) {
+      let prev;
+      canvas.style.touchAction = 'pan-y';
+      canvas.addEventListener('pointerdown', e => { if (e.button !== 0) return; prev=e.clientX; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (prev === undefined) return;
+        changed(key,(Math.round(s[key]+(e.clientX-prev)*.8)+540)%360-180);
+        prev=e.clientX;
+      });
+      canvas.addEventListener('lostpointercapture',()=>{prev=undefined;});
+    }
+    function question(label, options, correct, hint) {
+      const wrap = el('div',controls,'','check-question'), field = el('label',wrap,label,'field');
+      const input = el(options ? 'select' : 'input',field);
+      if (options) for (const value of ['Выберите ответ',...options]) el('option',input,value);
+      else { input.type='number'; input.step='any'; }
+      const msg = el('p',wrap,'','quiz-feedback'); msg.setAttribute('role','status');
+      btn(wrap,'Проверить ответ',()=>{
+        const val = options ? input.selectedIndex-1 : +input.value;
+        if (options ? val < 0 : input.value.trim() === '') { msg.textContent='Сначала введите или выберите свой ответ.'; return; }
+        msg.textContent = correct(s,val) ? 'Верно. '+(typeof hint==='function'?hint(s,true):'Ответ совпадает с текущей моделью.') : (typeof hint==='function'?hint(s,false):hint);
+      });
+      checks.push({clear(reset) { msg.textContent=''; if (reset) { if (options) input.selectedIndex=0; else input.value=''; } }});
+    }
+    function finish(resetExtra) {
+      const save = btn(actions,'Записать наблюдение',()=>{
+        const entry = el('li',record);
+        el('strong',entry,metrics.map(([name,value])=>name+' — '+value).join(' · '));
+        const settings = conditions.map(read=>read()).filter(([name])=>!metrics.some(([metric])=>metric===name));
+        if (settings.length) el('p',entry,settings.map(([name,value])=>name+' — '+value).join(' · '));
+        el('p',entry,byId('result').textContent);
+        if (prediction?.value.trim()) el('p',entry,'Мой прогноз — '+prediction.value.trim());
+        summary.textContent='Журнал наблюдений ('+record.children.length+')'; book.open=true;
+      });
+      save.title='Сохранить текущие показатели в журнале';
+      btn(actions,'Сброс',()=>{
+        stop(); Object.assign(s,clone(initial)); checks.forEach(check=>check.clear(true));
+        record.replaceChildren(); noteInput.value=''; summary.textContent='Журнал наблюдений'; book.open=false;
+        if (prediction) prediction.value='';
+        if (resetExtra) resetExtra(s);
+        render();
+      });
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+      render();
+    }
+    return { s, g, canvas, inputs, render, stop, range, choice, action, playback, rotate, question, finish };
+  }
+  window.LabScenes = {};
+  window.LabStudio = { C, fmt, rad, clamp, el, btn, bench, axes, seedRandom };
+})();
+
+(() => {
+  'use strict';
+  const { C, fmt, rad, bench, axes, seedRandom } = window.LabStudio;
+  function cube() {
+    const vertices=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+    const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    function cut(s) {
+      const signed=p=>(s.plane?p[0]+p[1]+p[2]:p[2])-s.h;
+      const pts=[];
+      for (const [i,j] of edges) {
+        const a=vertices[i],b=vertices[j],u=signed(a),v=signed(b);
+        if (u*v>0) continue;
+        const t=u/(u-v);
+        if(Number.isFinite(t))pts.push(a.map((x,k)=>x+t*(b[k]-x)));
+      }
+      const flat=p=>s.plane?[(p[0]-p[1])/Math.sqrt(2),(p[0]+p[1]-2*p[2])/Math.sqrt(6)]:[p[0],p[1]];
+      pts.sort((a,b)=>{const [ax,ay]=flat(a),[bx,by]=flat(b);return Math.atan2(ay,ax)-Math.atan2(by,bx);});
+      const xy=pts.map(flat), area=Math.abs(xy.reduce((sum,[x,y],i)=>{const [u,v]=xy[(i+1)%xy.length];return sum+x*v-u*y;},0))/2;
+      return {pts,xy,area};
+    }
+    const lab=bench('Куб и истинная форма сечения','Слева — пространственная проекция. Справа — вид перпендикулярно секущей плоскости, в котором углы и пропорции сохраняются.',
+      {plane:0,h:0,yaw:32,pitch:22},(s,g)=>{
+        const a=rad(s.yaw),b=rad(s.pitch);
+        const project=([x,y,z])=>[209+83*(x*Math.cos(a)-y*Math.sin(a)),159-83*(z*Math.cos(b)-(x*Math.sin(a)+y*Math.cos(a))*Math.sin(b))];
+        const {pts,xy,area}=cut(s);
+        g.path([0,1,5,4].map(i=>project(vertices[i])),null,0,'#dbe6ed');
+        g.path([4,5,6,7].map(i=>project(vertices[i])),null,0,'#e5edf1');
+        edges.forEach(([i,j])=>g.path([project(vertices[i]),project(vertices[j])],'#819ba9',1.8));
+        g.path(pts.map(project),C.blue,3,'rgba(86,167,199,.57)');pts.forEach(p=>g.dot(...project(p),4,C.ink));
+        g.line(405,40,405,273,C.line,1);g.text('Сечение',525,45,22,C.ink,'center');
+        const corners=xy.map(([x,y])=>[530+x*52,157-y*52]);g.path(corners,C.blue,3,'#c8e2ec');
+        corners.forEach(p=>g.dot(...p,4,C.red));g.text(pts.length===6?'6 вершин':'4 вершины',530,271,17,C.ink,'center');
+        return {metrics:[['Плоскость',s.plane?'x + y + z = '+fmt(s.h):'z = '+fmt(s.h)],['Вершины',String(pts.length)],['Площадь',fmt(area)+' кв. ед.']],
+          note:s.plane?'Все вершины отмечены точками пересечения плоскости с рёбрами. В центральном положении шесть сторон равны.':'Плоскость параллельна грани. При повороте вида её квадратное сечение сохраняется.'};
+      });
+    lab.choice('plane','Семейство плоскостей',['Параллельно грани','Поперёк диагонали']);
+    lab.range('h','Положение h',-.8,.8,.1);lab.range('yaw','Поворот',-180,180,1,'°');
+    lab.range('pitch','Наклон вида',-65,65,1,'°');lab.rotate('yaw');lab.finish();
+  }
+
+  function parabola() {
+    const lab=bench('График функции','Шаг сетки одинаков в обоих направлениях. Вершина и ось симметрии пересчитываются при изменении коэффициентов.',
+      {a:1,b:0,c:0},(s,g)=>{
+        const f=x=>s.a*x*x+s.b*x+s.c, p=(x,y)=>[330+26*x,155-26*y];
+        for(let x=-11;x<=11;x++)g.path([p(x,-5),p(x,5)],x===0?C.ink:C.pale,x===0?2:1);
+        for(let y=-5;y<=5;y++)g.path([p(-11,y),p(11,y)],y===0?C.ink:C.pale,y===0?2:1);
+        for(const x of [-10,-5,5,10])g.text(x,p(x,0)[0],172,14,C.ink,'center');
+        g.text('x',630,153,19);g.text('y',334,15,18);
+        for(const y of [-4,-2,2,4])g.text(y,318,p(0,y)[1],14,C.ink,'right');
+        g.ctx.save();g.ctx.beginPath();g.ctx.rect(44,25,572,260);g.ctx.clip();
+        g.path(Array.from({length:401},(_,i)=>{const x=-11+i*22/400;return p(x,f(x));}),C.blue,4);
+        const x0=s.a?-s.b/(2*s.a):0;
+        if(s.a){g.dashed(()=>g.path([p(x0,-5),p(x0,5)],C.red,1.5));g.dot(...p(x0,f(x0)),6,C.red);}
+        g.ctx.restore();
+        return {metrics:[['Коэффициенты',[s.a,s.b,s.c].join(' / ')],['Вершина',s.a?'('+fmt(x0)+'; '+fmt(f(x0))+')':'Нет'],['Ветви',s.a>0?'Вверх':s.a<0?'Вниз':'Нет']],
+          note:s.a?'В точке x = '+fmt(x0)+' функция принимает '+(s.a>0?'наименьшее':'наибольшее')+' значение '+fmt(f(x0))+'.':'При a = 0 получается '+(s.b?'прямая с наклоном '+fmt(s.b):'постоянная функция y = '+s.c)+'.'};
+      });
+    for(const key of ['a','b','c'])lab.range(key,'Коэффициент '+key,-3,3,1);
+    lab.finish();
+  }
+
+  function pythagoras() {
+    const lab=bench('Квадраты на сторонах','Все три квадрата построены в одном масштабе. Маленькая ячейка сетки соответствует единице площади.',
+      {a:3,b:4,reveal:false},(s,g)=>{
+        const tri=[[0,0],[s.a,0],[0,s.b]];
+        const squares=tri.map((v,i)=>{const w=tri[(i+1)%3],dx=w[0]-v[0],dy=w[1]-v[1];return [v,w,[w[0]+dy,w[1]-dx],[v[0]+dy,v[1]-dx]];});
+        const all=squares.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+        const mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2;
+        const scale=Math.min(550/(Math.max(...xs)-Math.min(...xs)),270/(Math.max(...ys)-Math.min(...ys)));
+        const p=([x,y])=>[330+(x-mx)*scale,160-(y-my)*scale];
+        const areas=[s.a*s.a,s.a*s.a+s.b*s.b,s.b*s.b],colors=['#bddce8','#e9bd9f','#a4cbb8'];
+        squares.forEach((square,i)=>{
+          g.path(square.map(p),C.ink,2,colors[i]);
+          const [a,b,,d]=square, count=i===0?s.a:i===2?s.b:0;
+          for(let n=1;n<count;n++){
+            const v=(u,w,k)=>u.map((x,j)=>x+(w[j]-x)*k);
+            g.path([v(a,b,n/count),v(d,square[2],n/count)].map(p),'#ffffffaa',1);
+            g.path([v(a,d,n/count),v(b,square[2],n/count)].map(p),'#ffffffaa',1);
+          }
+          const center=p([(a[0]+square[2][0])/2,(a[1]+square[2][1])/2]);
+          g.text(i===1&&!s.reveal?'?':areas[i],...center,25,C.ink,'center',700);
+        });
+        g.path(tri.map(p),C.ink,2,C.white);
+        g.path([[.34,0],[.34,.34],[0,.34]].map(p),C.ink,2);
+        return {metrics:[['Первый квадрат',s.a*s.a+' ед²'],['Второй квадрат',s.b*s.b+' ед²'],['Третий квадрат',s.reveal?areas[1]+' ед²':'?']],
+          note:'Сложите площади двух квадратов на катетах и проверьте свой прогноз для квадрата на гипотенузе.'};
+      });
+    lab.range('a','Катет a',2,6,1,' ед.',s=>s.reveal=false);lab.range('b','Катет b',2,6,1,' ед.',s=>s.reveal=false);
+    lab.question('Площадь третьего квадрата, ед²',null,(s,v)=>{s.reveal=v===s.a*s.a+s.b*s.b;lab.render();return s.reveal;},'Сложите площади квадратов, а не длины их сторон.');
+    lab.finish();
+  }
+
+  function coin() {
+    const lab=bench('Частота орла в серии','Горизонталь отмечает теоретическую вероятность. Линия показывает накопленную долю орлов, начиная с первого броска.',
+      {seed:73,series:[]},(s,g)=>{
+        const n=s.series.length,heads=s.series.reduce((a,b)=>a+b,0);
+        const limit=Math.max(10,Math.ceil(n/10)*10);
+        const pos=axes(g,[66,49,525,184],[0,limit/2,limit],[0,.25,.5,.75,1],'Номер броска','Доля орлов');
+        g.dashed(()=>g.path([pos(0,.5),pos(limit,.5)],C.red,2));
+        let h=0;const path=s.series.map((x,i)=>{h+=x;return pos(i+1,h/(i+1));});g.path(path,C.blue,2.4);
+        if(n)g.dot(...path.at(-1),5,C.blue);
+        s.series.slice(-12).forEach((v,i)=>{g.dot(85+i*28,292,10,v?C.amber:C.aqua);g.text(v?'О':'Р',85+i*28,292,12,C.ink,'center');});
+        return {metrics:[['Броски',String(n)],['Орлы / решки',heads+' / '+(n-heads)],['Частота',n?fmt(heads/n,3):'—']],
+          note:n?'Отклонение от 0,5 равно '+fmt(Math.abs(heads/n-.5),3)+'. Запишите долю перед следующей серией.':'До первого броска относительная частота ещё не определена.'};
+      });
+    let rng=seedRandom(73);
+    function run(s,count){for(let i=0;i<count;i++)s.series.push(rng()<.5?1:0);}
+    for(const n of [1,10,90])lab.action(n===1?'Бросить один раз':'Ещё '+n+' бросков',s=>run(s,n),n===10);
+    lab.action('Другая серия',s=>{s.seed+=17;s.series=[];rng=seedRandom(s.seed);});
+    lab.finish(s=>{rng=seedRandom(s.seed);});
+  }
+  Object.assign(window.LabScenes,{'model-3d':cube,parabola,pythagoras,coin});
+})();
+
+/* Интерактивные учебные примеры для форматов из data-digital-labs.js. */
+(() => {
+  'use strict';
+
+  const embedded = document.getElementById('lab-data');
+  const artifact = embedded ? JSON.parse(embedded.textContent) : null;
+  const source = artifact ? '<!doctype html>\n' + document.documentElement.outerHTML : '';
+  const labs = window.DIGITAL_LABS || [];
+  const labPath = slug => 'lab-results/' + encodeURIComponent(slug) + '/index.html';
+
+  if (!artifact) {
+    const slug = new URLSearchParams(location.search).get('lab');
+    const examples = labs.flatMap(type => type.examples);
+    if (examples.some(item => item.slug === slug)) {
+      location.replace('./' + labPath(slug));
+      return;
+    }
+    document.getElementById('title').textContent = 'Примеры лабораторий';
+    document.getElementById('goal').textContent = 'Откройте опыт или возьмите его данные для собственного конструктора.';
+    const gallery = document.getElementById('gallery');
+    gallery.hidden = false;
+    for (const type of labs) {
+      const section = document.createElement('section');
+      const title = document.createElement('h2');
+      title.textContent = type.l;
+      const grid = document.createElement('div');
+      grid.className = 'study-grid';
+      for (const sample of type.examples) {
+        const card = document.createElement('a');
+        card.href = './' + labPath(sample.slug);
+        const img = document.createElement('img');
+        img.src = './img/lab-scenes/' + sample.slug + '.webp';
+        img.alt = '';
+        img.loading = 'lazy';
+        const name = document.createElement('strong');
+        name.textContent = sample.topic;
+        const meta = document.createElement('span');
+        meta.textContent = [sample.subject, sample.audience].filter(Boolean).join(' · ');
+        card.append(img, name, meta);
+        grid.append(card);
+      }
+      section.append(title, grid);
+      gallery.append(section);
+    }
+    return;
+  }
+  const { lab } = artifact;
+  const { sample } = lab;
+  document.title = sample.topic + ' · Цифровая лаборатория';
+  for (const [id, content] of Object.entries({
+    title: sample.topic, type: [sample.subject, sample.audience, lab.l].filter(Boolean).join(' · '),
+    goal: 'После опыта вы сможете ' + sample.outcome[0].toLowerCase() + sample.outcome.slice(1).replace(/[.!?]$/, '') + '.',
+    exercise: sample.activity, facts: sample.content, expected: sample.expected, prompt: artifact.prompt,
+  })) document.getElementById(id).textContent = content;
+  document.getElementById('layout').hidden = false;
+  document.getElementById('support').hidden = false;
+  document.getElementById('prompt-panel').hidden = false;
+  const published = location.pathname.endsWith('/' + labPath(sample.slug));
+  const back = document.getElementById('back');
+  const download = document.getElementById('download');
+  back.hidden = !published;
+  if (published) back.href = '../../index.html#/developer/digital-labs/' + lab.id + '/' + sample.slug;
+  download.href = URL.createObjectURL(new Blob([source], { type: 'text/html;charset=utf-8' }));
+  download.hidden = false;
+  document.getElementById('copy-prompt').addEventListener('click', async () => {
+    const status = document.getElementById('copied');
+    try {
+      await navigator.clipboard.writeText(artifact.prompt);
+      status.textContent = 'Промпт скопирован.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById('prompt'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      status.textContent = document.execCommand('copy') ? 'Промпт скопирован.' : 'Текст выделен. Нажмите Ctrl+C или ⌘C.';
+    }
+  });
+  window.LabScenes[sample.slug]();
+})();
+  </script>
+</body>
+</html>

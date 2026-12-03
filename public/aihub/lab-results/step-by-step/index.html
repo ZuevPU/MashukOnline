@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Визуализация сортировок</title>
+  <style>
+    :root {
+      color-scheme: light; --ink: #0f1720; --navy: #143b69; --blue: #2f6cb0;
+      --red: #b8352e; --paper: #f4efe6; --line: #d8e1e8; --sky: #c7e6f8; --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+    .shell { max-width: 1240px; margin: auto; padding: clamp(1rem, 3.6vw, 3rem); }
+    .topline { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+    .back { color: var(--navy); font-weight: 650; text-underline-offset: .22em; }
+    .intro { padding: clamp(1.15rem, 2.5vw, 1.8rem); border: 1px solid #b4d7ef; border-inline-start: 5px solid var(--blue); border-radius: 12px; background: #e2f0fa; }
+    h1, h2, h3 { color: var(--navy); line-height: 1.14; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.45rem, 3.25vw, 2rem); max-width: 34ch; margin: .3rem 0 .65rem; letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); margin: 0 0 .75rem; }
+    h3 { font-size: 1rem; margin: 0 0 .35rem; }
+    p { margin: .4rem 0; overflow-wrap: anywhere; }
+    .type { color: var(--navy); font-size: .9rem; font-weight: 750; }
+    .goal { max-width: 66ch; font-size: clamp(1rem, 2vw, 1.15rem); }
+    .challenge { margin: 1.25rem 0 1rem; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .45rem 1rem; align-items: baseline; padding: .8rem 1rem; border-left: 3px solid var(--red); background: #fffaf4; }
+    .challenge h2, .challenge p { margin: 0; }
+    .layout { display: grid; gap: 1rem; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr); gap: 1rem; }
+    .workbench:not(:has(.controls-slot > *)) { grid-template-columns: minmax(0, 1fr); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: clamp(.8rem, 2.2vw, 1.5rem); min-width: 0; }
+    .controls-slot:empty, #analysis:empty { display: none; }
+    #analysis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
+    .field { display: grid; gap: .35rem; margin-bottom: .8rem; font-weight: 650; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .75rem 0; }
+    button, input, select, textarea { font: inherit; }
+    .button, button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .5rem .8rem; color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 7px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    button[aria-pressed='false'], .button.secondary, button.secondary { background: #fff; color: var(--navy); border-color: #9eb4c8; }
+    button[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); }
+    button:hover, .button:hover { border-color: var(--blue); }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    textarea, select, input[type='number'] { width: 100%; min-height: 44px; padding: .45rem; border: 1px solid #8191a2; border-radius: 5px; color: var(--ink); background: #fff; }
+    input[type='range'] { width: 100%; min-height: 42px; accent-color: var(--blue); }
+    input[type='checkbox'] { width: 1.2em; height: 1.2em; accent-color: var(--blue); vertical-align: middle; }
+    canvas { display: block; width: 100%; height: auto; background: #f4f8fb; border: 1px solid var(--line); border-radius: 8px; }
+    .sheet-caption { color: #41556a; font-size: .9rem; margin-top: .55rem; }
+    .status { margin: 0; padding: .8rem 1rem; border-left: 3px solid var(--blue); background: #eaf3fa; color: var(--navy); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .status:empty { display: none; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; font-weight: 800; }
+    td, th { padding: .55rem .35rem; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .strip button { flex: 1 1 2.5rem; }
+    .strip .bit { flex-direction: column; gap: .25rem; min-height: 72px; }
+    .bit::before { content: ''; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid currentColor; }
+    .bit[aria-pressed='true']::before { color: #fff2b3; background: #ffc34f; }
+    .sort-bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: .55rem; min-height: 175px; padding: 0; list-style: none; }
+    .sort-bars li { display: grid; place-items: end center; min-height: calc(var(--value) * 30px); padding: .45rem; border-radius: 7px 7px 0 0; background: #c7e6f8; color: var(--navy); font-weight: 800; }
+    .sort-bars .pair-active { background: var(--blue); color: #fff; }
+    .step-log { padding-inline-start: 1.35rem; }
+    .annotation { margin-bottom: .7rem; }
+    .cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; margin-bottom: 1rem; }
+    .cells button { padding-inline: 0; }
+    .cells button:disabled { opacity: 1; }
+    .automaton-history { display: grid; gap: .28rem; }
+    .history-row { display: grid; grid-template-columns: 1.5rem repeat(15, minmax(0, 1fr)); gap: .14rem; align-items: center; }
+    .history-row span:not(:first-child) { min-width: 0; aspect-ratio: 1; max-height: 1.2rem; border: 1px solid #b1c5d7; border-radius: 2px; background: #f4f8fc; }
+    .history-row .on:not(:first-child) { background: var(--blue); border-color: var(--blue); }
+    blockquote { margin: .5rem 0; padding-inline-start: .8rem; border-left: 3px solid var(--blue); color: var(--navy); }
+    .toolbar label { display: inline-flex; align-items: center; min-height: 44px; gap: .2rem; margin-right: .25rem; }
+    .cue { padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: #f4f8fb; }
+    .support { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .8rem; align-items: start; margin-top: 1rem; }
+    details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: .65rem .85rem; }
+    summary { cursor: pointer; color: var(--navy); font-weight: 750; min-height: 32px; }
+    details p { margin-top: .55rem; }
+    .prompt { margin-top: 1rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .95rem/1.55 system-ui, sans-serif; }
+    .type-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); list-style: none; padding: 0; gap: .75rem; }
+    .type-list a { display: block; height: 100%; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    @media (max-width: 780px) {
+      .workbench { grid-template-columns: minmax(0, 1fr); }
+      .challenge { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <style>
+/* Общая рабочая поверхность автономных лабораторий. */
+:root { --line: #dddcd7; --navy: #163657; --blue: #2f6cb0; --red: #d3433b; }
+body { background: #f4efe6; color: #0f1720; }
+.shell { max-width: 1256px; padding: clamp(16px, 3vw, 40px); }
+.topline { margin-bottom: 20px; }
+.back { font-size: .91rem; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.intro { background: none; border: none; padding: 0; }
+.intro .type { color: #525e66; font-size: .9rem; font-weight: 550; }
+.intro h1 { color: #101b25; margin: 5px 0 6px; line-height: 1.1; font-size: clamp(1.55rem, 2.5vw, 2rem); }
+.goal { font-size: 1rem; max-width: 80ch; color: #36444d; }
+.challenge { grid-template-columns: auto 1fr; column-gap: 18px; margin: 16px 0 0; padding: 12px 18px; background: #fbf9f4; border: 0; border-radius: 8px; }
+.challenge h2 { font-size: 1rem; }
+.workbench { gap: 0; grid-template-columns: minmax(0, 1.8fr) minmax(260px, .92fr); background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.workbench .panel { border: none; border-radius: 0; padding: clamp(14px, 1.7vw, 24px); }
+.workbench .controls-slot:not(:empty) { border-left: 1px solid var(--line); align-self: stretch; }
+.panel h2 { font-size: 1.15rem; margin-bottom: .8rem; color: #132e48; }
+.workbench canvas { background: #f3f6f7; border: 0; border-radius: 8px; }
+.sheet-caption, .study-note { margin: .55rem 0 0; font-size: .9rem; color: #495862; }
+.status { font-size: 1rem; font-weight: 550; padding: 10px 15px; background: #e6eff3; border-radius: 0 6px 6px 0; }
+.field { margin-bottom: .75rem; }
+select, .field input[type=number], textarea { border-color: #9facb4; border-radius: 6px; }
+input[type=range] { cursor: pointer; }
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 9px 15px; margin: 13px 0 0; }
+.metric-strip div, .metric-strip dd { margin: 0; }
+.metric-strip dt { font-size: .82rem; color: #4a5862; }
+.metric-strip dd { color: #153959; font-size: clamp(1.1rem, 1.8vw, 1.52rem); font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere; }
+.tab-options { border: 0; padding: 0; margin: 0 0 12px; }
+.tab-options legend, .range-head { color: #24384a; font-weight: 650; }
+.tab-options legend { padding: 0; margin-bottom: .35rem; }
+.tab-options .row { margin: 0; gap: 5px; }
+.tab-options button { min-height: 44px; padding: .3rem .65rem; }
+.tab-options button[aria-pressed=true] { color: #fff; background: var(--blue); }
+.range-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.range-head output { color: var(--blue); font-variant-numeric: tabular-nums; }
+.notebook { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 5px 15px; }
+.notebook summary { display: flex; align-items: center; min-height: 44px; }
+.notebook summary::before { content: '›'; margin-right: .55em; }
+.notebook[open] summary::before { transform: rotate(90deg); }
+.record-list { padding-left: 1.4rem; }
+.record-list li { margin: .5rem 0; }
+.quiz-feedback { color: var(--navy); font-weight: 580; }
+.check-question { border-top: 1px solid var(--line); padding-top: .85rem; margin-top: 1rem; }
+.check-question .field { margin-bottom: .4rem; }
+.support details, .prompt { padding: 8px 15px; }
+summary { align-content: center; min-height: 44px; }
+.gallery { display: grid; gap: 28px; margin-top: 22px; }
+.study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+.study-grid a { background: white; color: var(--navy); border-radius: 10px; padding: 10px 12px 14px; text-decoration: none; }
+.study-grid a:hover { outline: 2px solid var(--blue); }
+.study-grid img { width: 100%; aspect-ratio: 2; object-fit: contain; border-radius: 6px; }
+.study-grid strong, .study-grid span { display: block; }
+.study-grid span { font-size: .86rem; color: #495862; }
+@media (max-width: 780px) {
+  .workbench, .challenge { grid-template-columns: minmax(0, 1fr); }
+  .challenge { gap: 3px; }
+  .workbench .controls-slot:not(:empty) { border-left: none; border-top: 1px solid var(--line); }
+  .metric-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); }
+  .topline { margin-bottom: 12px; }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topline" aria-label="Пример лаборатории">
+      <a id="back" class="back" href="./index.html#/developer/digital-labs">‹ Конструктор лабораторий</a>
+      <a id="download" class="button secondary" download="index.html" hidden>Скачать HTML</a>
+    </nav>
+    <header class="intro">
+      <p class="type" id="type"></p>
+      <h1 id="title">Цифровые лаборатории</h1>
+      <p class="goal" id="goal"></p>
+    </header>
+    <div id="gallery" class="gallery" hidden></div>
+    <div id="layout" class="layout" hidden>
+      <section class="challenge" aria-labelledby="exercise-title">
+        <h2 id="exercise-title">Что проверить</h2>
+        <p id="exercise"></p>
+      </section>
+      <div class="workbench">
+        <section class="panel" id="model" aria-label="Интерактивная модель"></section>
+        <aside class="panel controls-slot" id="controls" aria-label="Параметры и управление"></aside>
+      </div>
+      <p class="status" id="result" aria-live="polite"></p>
+      <div id="analysis"></div>
+    </div>
+    <div class="support" id="support" hidden>
+      <details><summary>Модель и допущения</summary><p id="facts"></p></details>
+      <details><summary>Контрольный ответ</summary><p id="expected"></p></details>
+    </div>
+    <details id="prompt-panel" class="prompt" hidden>
+      <summary>Промпт этого примера</summary>
+      <button type="button" id="copy-prompt" class="secondary">Скопировать промпт</button>
+      <span id="copied" role="status"></span>
+      <pre id="prompt"></pre>
+    </details>
+  </main>
+  <script id="lab-data" type="application/json">{"lab":{"id":"step-by-step","l":"Пошаговый визуализатор","sample":{"slug":"step-by-step","engine":"algorithms","topic":"Визуализация сортировок","subject":"Информатика","audience":"9 класс","outcome":"Сравнивать действия двух алгоритмов на одинаковом массиве.","activity":"Прогоните пузырьковую сортировку и сортировку выбором на одном ряду. Сравните число обменов.","content":"Начальный ряд [5, 2, 4, 1, 3]. В пузырьковом алгоритме каждый шаг сравнивает соседей. В сортировке выбором ищи минимум оставшейся части и меняй местами только разные позиции. Считай сравнения и реальные обмены.","scene":"Столбцы с числами, активная пара и состояние после шага. Дай ручной шаг, автоход и паузу.","expected":"Первый пузырьковый обмен даёт [2, 5, 4, 1, 3]. Оба алгоритма заканчивают рядом [1, 2, 3, 4, 5]. Пузырьковый делает 7 обменов, выбором — 3."}},"prompt":"Создай готовую учебную лабораторию «Визуализация сортировок» (Пошаговый визуализатор).\nАудитория: 9 класс\nПредмет или область: Информатика\nПосле работы участник сможет: Сравнивать действия двух алгоритмов на одинаковом массиве.\nЗадание участнику: Прогоните пузырьковую сортировку и сортировку выбором на одном ряду. Сравните число обменов.\n\nМОДЕЛЬ\nНачальный ряд [5, 2, 4, 1, 3]. В пузырьковом алгоритме каждый шаг сравнивает соседей. В сортировке выбором ищи минимум оставшейся части и меняй местами только разные позиции. Считай сравнения и реальные обмены.\nКонтрольный сценарий и эталон: Первый пузырьковый обмен даёт [2, 5, 4, 1, 3]. Оба алгоритма заканчивают рядом [1, 2, 3, 4, 5]. Пузырьковый делает 7 обменов, выбором — 3.\nСохрани модель, единицы, ограничения и числа автора. Отдели допущения от наблюдений. Если формулы или исходные данные не указаны, отметь [уточнить] именно в месте, где их нужно ввести. Не заменяй отсутствующую закономерность выдуманной.\n\nДЕЙСТВИЯ И РЕЗУЛЬТАТ\n— Добавь «Шаг», «Авто», «Пауза» и «Сброс». Подсвети объект текущего действия и объясни переход.\n— Считай шаги и заверши автоматический ход там же, где ручной.\nУстройство сцены: Столбцы с числами, активная пара и состояние после шага. Дай ручной шаг, автоход и паузу.\nПроведи участника от вопроса через одно понятное первое действие к наблюдению и собственному выводу. Для сравнения сохрани показатели каждого опыта вместе с его условиями. Для прогноза или сборки дай проверить свой ответ и исправить конкретную ошибку. Контрольный ответ открывается отдельно по желанию.\n\nЭКРАН\nДай основное место установке, схеме или данным. На широком экране расположи управление рядом с визуализацией, на телефоне сохрани порядок «задание → визуализация → управление → результат». Показывай значения, единицы и обратную связь рядом с объектом, к которому они относятся. Кнопки и интерактивные объекты должны работать мышью, касанием и клавиатурой. Для анимации дай паузу, звук запускай только действием. Графики сопровождай шкалами, единицами и текстовым представлением ключевых значений.\nНарисуй узнаваемые детали объекта в его исходном состоянии. Покажи непосредственно на нём, где действует изменяемая величина. Пересчитывай изображение, показания и обратную связь из одного состояния. В пошаговом процессе выдели текущее действие. В двух проекциях синхронизируй объект и момент времени. Подпиши принятую условность масштаба или набора данных.\nУстройства: везде одинаково удобно. Стиль: оформление курса «Машук».\nВ стиле «Машук» используй фон #F4EFE6, текст #0F1720, синий #2F6CB0 для управления и красный #D3433B для акцента. Если указана палитра автора, она приоритетна.\n\nФАЙЛ И ПРОВЕРКА\nВерни автономный index.html. Включи всю разметку, стили, JavaScript и графику в файл. Не подключай CDN, сторонние шрифты и сетевые запросы. Проверь один содержательный сценарий от начала до вывода, сброс и ширину 390 px без горизонтальной прокрутки. Проверка для выбранного формата: Сверь первый показанный переход и итог после ручного и автоматического запусков. Сообщай о запуске только если действительно проверил в браузере."}</script>
+  <script>
+/* Общие инструменты живой схемы, измерения и записи наблюдений. */
+(() => {
+  'use strict';
+  const C = { ink: '#173750', blue: '#2f6cb0', aqua: '#8bcadd', pale: '#dbeaf0', line: '#b9cbd3', red: '#d3433b', amber: '#edb452', green: '#39816b', white: '#fff', paper: '#f3f6f7', night: '#142d47' };
+  const fmt = (x, d = 2) => (Number(x) || 0).toLocaleString('ru', { maximumFractionDigits: d });
+  const rad = deg => deg * Math.PI / 180;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const byId = id => document.getElementById(id);
+  function el(tag, parent, value, css) {
+    const item = document.createElement(tag);
+    if (css) item.className = css;
+    if (value !== undefined) item.textContent = value;
+    parent.append(item);
+    return item;
+  }
+  function btn(parent, label, fn, secondary = true) {
+    const b = el('button', parent, label, secondary ? 'secondary' : '');
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  class Drawing {
+    constructor(canvas) {
+      this.ctx = canvas.getContext('2d');
+      this.ctx.setTransform(2, 0, 0, 2, 0, 0);
+    }
+    clear(fill = C.paper) { this.ctx.fillStyle = fill; this.ctx.fillRect(0, 0, 660, 320); }
+    rect(x, y, w, h, fill, r = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill();
+    }
+    path(points, stroke = C.ink, width = 2, fill = '', closed = false) {
+      if (!points.length) return;
+      const c = this.ctx;
+      c.beginPath(); c.moveTo(...points[0]);
+      for (const p of points.slice(1)) c.lineTo(...p);
+      if (closed || fill) c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke && width) { c.lineWidth = width; c.strokeStyle = stroke; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+    }
+    line(x, y, u, v, color = C.ink, width = 2) { this.path([[x,y],[u,v]],color,width); }
+    ellipse(x, y, a, b, fill, edge = '', width = 2, angle = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.ellipse(x, y, a, b, angle, 0, Math.PI * 2);
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(); }
+    }
+    dot(x, y, r, fill, edge, width) { this.ellipse(x, y, r, r, fill, edge, width); }
+    text(str, x, y, size = 19, color = C.ink, align = 'left', weight = 550) {
+      const c = this.ctx;
+      c.font = weight + ' ' + size + 'px system-ui, sans-serif'; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = color; c.fillText(str, x, y);
+    }
+    arrow(a, b, color = C.blue, width = 3) {
+      const theta = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      this.path([a, b], color, width);
+      this.path([[b[0]-11*Math.cos(theta-.45), b[1]-11*Math.sin(theta-.45)],b,[b[0]-11*Math.cos(theta+.45), b[1]-11*Math.sin(theta+.45)]], color,width);
+    }
+    dashed(fn) { this.ctx.save(); this.ctx.setLineDash([5,6]); fn(); this.ctx.restore(); }
+  }
+  function axes(g, box, xs, ys, xLabel, yLabel) {
+    const [left,top,width,height] = box;
+    const pos = (x,y) => [left + (x-xs[0])/(xs.at(-1)-xs[0])*width, top + height - (y-ys[0])/(ys.at(-1)-ys[0])*height];
+    for (const x of xs) {
+      const [px,py] = pos(x,ys[0]);
+      g.line(px,top,px,py,C.pale,1); g.text(fmt(x),px,py+15,15,C.ink,'center');
+    }
+    for (const y of ys) {
+      const [px,py] = pos(xs[0],y);
+      g.line(px,py,left+width,py,C.line,1); g.text(fmt(y),px-8,py,15,C.ink,'right');
+    }
+    g.text(yLabel,left,top-17,16); g.text(xLabel,left+width,top+height+36,16,C.ink,'right');
+    return pos;
+  }
+  function seedRandom(seed) {
+    let n = seed >>> 0;
+    return () => { n = (Math.imul(n,1664525)+1013904223) >>> 0; return n/4294967296; };
+  }
+
+  function bench(title, caption, initial, draw) {
+    const s = clone(initial);
+    const model = byId('model'), controls = byId('controls'), analysis = byId('analysis');
+    el('h2', model, title);
+    const canvas = el('canvas', model);
+    canvas.width = 1320; canvas.height = 640; canvas.setAttribute('role','img'); canvas.setAttribute('aria-label',title);
+    const g = new Drawing(canvas);
+    const strip = el('dl', model, '', 'metric-strip');
+    el('p', model, caption, 'sheet-caption');
+    el('h2', controls, 'Управление');
+    const inputs = el('div', controls);
+    const actions = el('div', controls, '', 'row');
+    const conditions = [];
+    const book = el('details', analysis, '', 'notebook');
+    const summary = el('summary', book, 'Журнал наблюдений');
+    const record = el('ol', book, '', 'record-list');
+    const kind = JSON.parse(byId('lab-data').textContent).lab.id;
+    let prediction;
+    if (kind === 'experiment' || kind === 'sandbox') {
+      const field = el('label', book, 'Мой прогноз', 'field');
+      prediction = el('textarea', field); prediction.rows = 2;
+      prediction.placeholder = 'Что изменится при следующем действии?';
+    }
+    const note = el('label', book, 'Мой вывод', 'field');
+    const noteInput = el('textarea', note); noteInput.rows = 2;
+    noteInput.placeholder = 'Что изменилось и какое наблюдение это подтверждает?';
+    let timer, autoBtn, metrics = [], checks = [];
+    const sync = [];
+    function stop() {
+      clearInterval(timer); timer = undefined;
+      if (autoBtn) autoBtn.textContent = autoBtn.dataset.play;
+    }
+    function render() {
+      for (const f of sync) f();
+      g.clear();
+      const out = draw(s,g);
+      metrics = out.metrics;
+      metrics.forEach(([name,value],i) => {
+        let row = strip.children[i];
+        if (!row) { row = el('div',strip); el('dt',row); el('dd',row); }
+        row.firstChild.textContent = name; row.lastChild.textContent = value;
+      });
+      const status = byId('result');
+      if (status.textContent !== out.note) status.textContent = out.note;
+    }
+    function changed(key,value,fn) {
+      stop(); s[key] = value;
+      checks.forEach(check => check.clear(false));
+      if (fn) fn(s);
+      render();
+    }
+    function range(key, name, min, max, step, unit = '', fn) {
+      const wrap = el('label',inputs,'','field'), head = el('span',wrap,'','range-head');
+      el('span',head,name);
+      const out = el('output',head), input = el('input',wrap);
+      Object.assign(input, {type:'range',min,max,step});
+      input.setAttribute('aria-label',name);
+      input.addEventListener('input', () => changed(key,+input.value,fn));
+      sync.push(() => { input.value = s[key]; out.textContent = typeof unit === 'function' ? unit(s[key]) : fmt(s[key]) + unit; input.setAttribute('aria-valuetext',out.textContent); });
+      conditions.push(() => [name, out.textContent]);
+      return input;
+    }
+    function choice(key,name,labels,fn) {
+      const fs = el('fieldset',inputs,'','tab-options');
+      el('legend',fs,name);
+      const row = el('div',fs,'','row');
+      const buttons = labels.map((label,i) => btn(row,label,()=>changed(key,i,fn)));
+      sync.push(()=>buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s[key]))));
+      conditions.push(() => [name, labels[s[key]]]);
+      return buttons;
+    }
+    function action(name, fn, primary = false) {
+      return btn(actions,name,()=>{ stop(); checks.forEach(check=>check.clear(false)); fn(s); render(); },!primary);
+    }
+    function playback(fn, ms = 550, name = 'Авто') {
+      autoBtn = btn(actions,name,()=>{
+        if (timer !== undefined) { stop(); return; }
+        checks.forEach(check=>check.clear(false));
+        const tick = () => { const more = fn(s); render(); if (more === false) stop(); return more; };
+        if (tick() === false) return;
+        autoBtn.textContent = 'Пауза'; timer = setInterval(tick,ms);
+      });
+      autoBtn.dataset.play = name;
+    }
+    function rotate(key) {
+      let prev;
+      canvas.style.touchAction = 'pan-y';
+      canvas.addEventListener('pointerdown', e => { if (e.button !== 0) return; prev=e.clientX; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (prev === undefined) return;
+        changed(key,(Math.round(s[key]+(e.clientX-prev)*.8)+540)%360-180);
+        prev=e.clientX;
+      });
+      canvas.addEventListener('lostpointercapture',()=>{prev=undefined;});
+    }
+    function question(label, options, correct, hint) {
+      const wrap = el('div',controls,'','check-question'), field = el('label',wrap,label,'field');
+      const input = el(options ? 'select' : 'input',field);
+      if (options) for (const value of ['Выберите ответ',...options]) el('option',input,value);
+      else { input.type='number'; input.step='any'; }
+      const msg = el('p',wrap,'','quiz-feedback'); msg.setAttribute('role','status');
+      btn(wrap,'Проверить ответ',()=>{
+        const val = options ? input.selectedIndex-1 : +input.value;
+        if (options ? val < 0 : input.value.trim() === '') { msg.textContent='Сначала введите или выберите свой ответ.'; return; }
+        msg.textContent = correct(s,val) ? 'Верно. '+(typeof hint==='function'?hint(s,true):'Ответ совпадает с текущей моделью.') : (typeof hint==='function'?hint(s,false):hint);
+      });
+      checks.push({clear(reset) { msg.textContent=''; if (reset) { if (options) input.selectedIndex=0; else input.value=''; } }});
+    }
+    function finish(resetExtra) {
+      const save = btn(actions,'Записать наблюдение',()=>{
+        const entry = el('li',record);
+        el('strong',entry,metrics.map(([name,value])=>name+' — '+value).join(' · '));
+        const settings = conditions.map(read=>read()).filter(([name])=>!metrics.some(([metric])=>metric===name));
+        if (settings.length) el('p',entry,settings.map(([name,value])=>name+' — '+value).join(' · '));
+        el('p',entry,byId('result').textContent);
+        if (prediction?.value.trim()) el('p',entry,'Мой прогноз — '+prediction.value.trim());
+        summary.textContent='Журнал наблюдений ('+record.children.length+')'; book.open=true;
+      });
+      save.title='Сохранить текущие показатели в журнале';
+      btn(actions,'Сброс',()=>{
+        stop(); Object.assign(s,clone(initial)); checks.forEach(check=>check.clear(true));
+        record.replaceChildren(); noteInput.value=''; summary.textContent='Журнал наблюдений'; book.open=false;
+        if (prediction) prediction.value='';
+        if (resetExtra) resetExtra(s);
+        render();
+      });
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+      render();
+    }
+    return { s, g, canvas, inputs, render, stop, range, choice, action, playback, rotate, question, finish };
+  }
+  window.LabScenes = {};
+  window.LabStudio = { C, fmt, rad, clamp, el, btn, bench, axes, seedRandom };
+})();
+
+(() => {
+  'use strict';
+  const { C, fmt, rad, bench } = window.LabStudio;
+  function transport(lab,last) {
+    function advance(s) { s.step=Math.min(last(s),s.step+1);return s.step<last(s); }
+    lab.action('Шаг',advance,true);lab.playback(advance);lab.action('В начало',s=>s.step=0);
+  }
+
+  function sorting() {
+    function trace(method) {
+      const a=[5,2,4,1,3], result=[];let swaps=0,comparisons=0;
+      const save=(pair,desc)=>result.push({array:a.slice(),pair,desc,swaps,comparisons});
+      save([],'Исходный ряд. Первый шаг сравнит два элемента.');
+      for(let i=0;i<a.length-1;i++){
+        if(method===0) {
+          for(let j=0;j<a.length-i-1;j++){
+            const left=a[j],right=a[j+1],swap=left>right;comparisons++;
+            if(swap){[a[j],a[j+1]]=[a[j+1],a[j]];swaps++;}
+            save([j,j+1],left+' и '+right+(swap?' поменялись местами.':' остаются на местах.'));
+          }
+        } else {
+          let min=i;
+          for(let j=i+1;j<a.length;j++){
+            const prev=min;comparisons++;if(a[j]<a[min])min=j;
+            save([prev,j],'Сравнение с кандидатом. Наименьшее среди просмотренных — '+a[min]+'.');
+          }
+          if(i!==min){[a[i],a[min]]=[a[min],a[i]];swaps++;save([i,min],'Минимум занял позицию '+(i+1)+'.');}
+        }
+      }
+      return result;
+    }
+    const traces=[trace(0),trace(1)];
+    const lab=bench('Сравнения и обмены','Синим выделена текущая пара. Числа и высота столбцов показывают один и тот же ряд.',
+      {method:0,step:0},(s,g)=>{
+        const data=traces[s.method][s.step];g.line(52,250,608,250,C.line);
+        data.array.forEach((v,i)=>{
+          const x=78+i*105, height=v*37,on=data.pair.includes(i);
+          g.rect(x,250-height,75,height,on?C.blue:'#a7c7d7',5);
+          g.text(v,x+37,231,25,on?C.white:C.ink,'center',650);g.text(i+1,x+37,275,16,C.ink,'center');
+        });
+        return {metrics:[['Ряд',data.array.join(' ' )],['Сравнения',String(data.comparisons)],['Обмены',String(data.swaps)]],
+          note:s.step===traces[s.method].length-1?'Сортировка завершена. Запишите результат и сравните с другим алгоритмом.':data.desc};
+      });
+    lab.choice('method','Алгоритм',['Пузырьковая','Выбором'],s=>s.step=0);transport(lab,s=>traces[s.method].length-1);lab.finish();
+  }
+
+  function binarySearch() {
+    const items=[2,5,8,12,17,21,26,30,35],targets=[17,16,30,2];
+    function trace(target) {
+      let low=0,high=items.length-1;const seq=[{low,high,mid:-1,seen:[],done:false}],seen=[];
+      while(low<=high){
+        const mid=Math.floor((low+high)/2),value=items[mid];seen.push(value);
+        seq.push({low,high,mid,seen:seen.slice(),done:value===target});
+        if(value===target)return seq;
+        if(value<target)low=mid+1;else high=mid-1;
+      }
+      seq.push({low,high,mid:-1,seen:seen.slice(),done:true});return seq;
+    }
+    const traces=targets.map(trace);
+    const lab=bench('Интервал поиска','Светло-синие карточки ещё входят в интервал. Тёмная карточка — проверяемая середина.',
+      {target:0,step:0},(s,g)=>{
+        const d=traces[s.target][s.step],x=i=>34+i*67, target=targets[s.target];
+        items.forEach((v,i)=>{
+          const active=i>=d.low&&i<=d.high,mid=i===d.mid;
+          g.rect(x(i),115,59,67,mid?C.blue:active?'#c0dfeb':'#e1e6e8',6);
+          g.text(v,x(i)+29,147,25,mid?C.white:C.ink,'center',650);
+        });
+        if(d.low<=d.high)g.path([[x(d.low)+4,205],[x(d.low)+4,218],[x(d.high)+54,218],[x(d.high)+54,205]],C.blue,3);
+        if(d.mid>=0)g.arrow([x(d.mid)+29,68],[x(d.mid)+29,102],C.red,3);
+        g.text('Ищем '+target,35,34,23);
+        return {metrics:[['Искомое',String(target)],['Сравнения',String(d.seen.length)],['Проверены',d.seen.join(' → ')||'—']],
+          note:d.done?(d.mid<0?'Интервал пуст. Искомого значения в массиве нет.':'Найдено число '+target+' в позиции '+(d.mid+1)+'.'):d.mid<0?'Выберите число и сделайте первый шаг.':items[d.mid]<target?'Середина меньше цели. На следующем шаге останется правая часть.':'Середина больше цели. На следующем шаге останется левая часть.'};
+      });
+    lab.choice('target','Найти число',targets.map(String),s=>s.step=0);transport(lab,s=>traces[s.target].length-1);lab.finish();
+  }
+
+  function graphWalk() {
+    const ids=['A','B','C','D','E','F'],edges=[[0,1],[0,2],[1,3],[1,4],[2,5]];
+    const coords=[[0,0,1.25],[-1,-.3,.32],[1,.45,.28],[-1.65,.5,-.83],[-.38,-.5,-1.05],[1.45,-.4,-.85]];
+    function trace(dfs){
+      const frontier=[0],seen=[],frames=[{frontier:[0],seen:[],current:-1}];
+      while(frontier.length){
+        const current=dfs?frontier.pop():frontier.shift();seen.push(current);
+        const children=edges.filter(([a])=>a===current).map(e=>e[1]);
+        frontier.push(...(dfs?children.reverse():children));
+        frames.push({frontier:frontier.slice(),seen:seen.slice(),current});
+      }
+      return frames;
+    }
+    const traces=[trace(false),trace(true)];
+    const lab=bench('Узлы и порядок обхода','Синий узел уже посещён, коралловый — текущий. Кольцо отмечает вершину, ожидающую обработки.',
+      {method:0,step:0,yaw:12},(s,g)=>{
+        const a=rad(s.yaw),d=traces[s.method][s.step];
+        const pts=coords.map(([x,y,z])=>[330+139*(x*Math.cos(a)-y*Math.sin(a)),155-z*77+(x*Math.sin(a)+y*Math.cos(a))*29]);
+        edges.forEach(([u,v])=>g.path([pts[u],pts[v]],d.seen.includes(u)&&d.seen.includes(v)?C.blue:'#a9c0c9',3));
+        pts.forEach(([x,y],i)=>{
+          if(d.frontier.includes(i))g.dot(x,y,25,'',C.blue,2);
+          const fill=i===d.current?C.red:d.seen.includes(i)?C.blue:'#d4e3e8';
+          g.dot(x,y,19,fill);g.text(ids[i],x,y,21,d.seen.includes(i)?C.white:C.ink,'center');
+        });
+        return {metrics:[['Посещены',d.seen.map(i=>ids[i]).join(' ')||'—'],[s.method?'Стек, вершина справа':'Очередь, начало слева',d.frontier.map(i=>ids[i]).join(' ')||'Пусто'],['Шаг',String(s.step)]],
+          note:s.step===6?'Все шесть узлов посещены ровно один раз. Сравните третий узел при другом способе обхода.':'Следующий шаг берёт вершину '+(s.method?'с вершины стека.':'из начала очереди.')};
+      });
+    lab.choice('method','Стратегия',['В ширину · BFS','В глубину · DFS'],s=>s.step=0);
+    lab.range('yaw','Повернуть граф',-180,180,1,'°');lab.rotate('yaw');transport(lab,()=>6);lab.finish();
+  }
+
+  function gates() {
+    const names=['И','ИЛИ','Искл. ИЛИ'],values=['Свободен','0','1'];
+    const logic=(gate,a,b)=>Number(gate===0?a&&b:gate===1?a||b:a!==b);
+    const lab=bench('Стенд логического элемента','Свободный порт размыкает схему. Выберите уровень для обоих входов и проследите сигнал до выходной лампы.',
+      {gate:0,a:0,b:0},(s,g)=>{
+        const ready=s.a>0&&s.b>0,out=ready?logic(s.gate,s.a-1,s.b-1):null;
+        for(const [i,key] of ['a','b'].entries()) {
+          const y=107+i*83,level=s[key],end=level?242:202;
+          g.text(key.toUpperCase(),55,y,24);g.dot(106,y,14,level===2?C.red:level?C.blue:C.white,C.ink,2);
+          g.line(121,y,end,y,level===2?C.red:C.blue,4);g.dot(242,y,5,C.ink);
+        }
+        g.rect(247,78,113,144,'#d6e6ec',10);g.text(names[s.gate],304,148,23,C.ink,'center');
+        g.line(360,150,414,150,out?C.red:C.ink,4);g.dot(433,150,20,out?C.amber:C.pale,C.ink,2);
+        g.text(out===null?'—':out,433,150,18,C.ink,'center');
+        g.text('A   B   Выход',550,46,17,C.ink,'center');
+        for(let k=0;k<4;k++){
+          const a=k>>1,b=k%2,y=80+k*45;
+          if(ready&&s.a===a+1&&s.b===b+1)g.rect(485,y-17,139,34,'#c0dfe9',5);
+          g.text(a+'     '+b+'       '+logic(s.gate,a,b),551,y,19,C.ink,'center');
+        }
+        return {metrics:[['Элемент',names[s.gate]],['Входы A / B',values[s.a]+' / '+values[s.b]],['Выход',out===null?'—':String(out)]],
+          note:ready?'Текущая комбинация входов выделена в таблице истинности. Измените элемент и сравните выход.':'Подключите оба входа, выбрав на каждом 0 или 1.'};
+      });
+    lab.choice('gate','Элемент',names);lab.choice('a','Вход A',values);lab.choice('b','Вход B',values);
+    lab.finish();
+  }
+  function automaton() {
+    const W=24,H=16;
+    function generation(cells,rule) {
+      return cells.map((_,i)=>{
+        const x=i%W,y=Math.floor(i/W);let n=0;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          if((dx||dy)&&x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H)n+=cells[(y+dy)*W+x+dx];
+        }
+        return Number(rule?n>0:n===3||cells[i]&&n===2);
+      });
+    }
+    function start(s){
+      const rng=window.LabStudio.seedRandom(361);
+      return Array.from({length:W*H},(_,i)=>s.pattern?Number(rng()<s.density/100):Number(Math.floor(i/W)===8&&i%W>=10&&i%W<=12));
+    }
+    const count=cells=>cells.reduce((sum,x)=>sum+x,0);
+    const lab=bench('Поле поколений','Каждая закрашенная клетка активна. Новое поколение вычисляется одновременно по всему полю. Справа — численность по шагам.',
+      {step:0,rule:0,pattern:0,density:25},(s,g)=>{
+        let cells=start(s);const history=[count(cells)];
+        for(let i=0;i<s.step;i++){cells=generation(cells,s.rule);history.push(count(cells));}
+        for(let i=0;i<cells.length;i++)g.rect(18+i%W*15,35+Math.floor(i/W)*15,13,13,cells[i]?C.blue:'#dce6eb',2);
+        const max=Math.max(10,Math.ceil(Math.max(...history)/10)*10), span=Math.max(s.step,10);
+        const p=window.LabStudio.axes(g,[426,69,184,150],[0,span/2,span],[0,max/2,max],'Шаг','Активные клетки');
+        const points=history.map((v,i)=>p(i,v));g.path(points,C.blue,3);g.dot(...points.at(-1),5,C.red);
+        return {metrics:[['Шаг',String(s.step)],['Активные клетки',String(count(cells))],['Правило',s.rule?'Копирование':'Жизнь']],
+          note:'На старте активно '+history[0]+' клеток. Запишите прогноз для первого шага и сравните правила на той же конфигурации.'};
+      });
+    lab.choice('rule','Правило',['Жизнь','Копирование'],s=>s.step=0);
+    lab.choice('pattern','Старт',['Тройка','Россыпь'],s=>s.step=0);
+    lab.range('density','Плотность россыпи',5,65,5,' %',s=>{s.pattern=1;s.step=0;});
+    const next=s=>{s.step=Math.min(40,s.step+1);return s.step<40;};
+    lab.action('Шаг',next,true);lab.playback(next,420,'Запустить');lab.action('Вернуть старт',s=>s.step=0);
+    lab.question('Ваш прогноз численности после первого шага',null,(s,v)=>v===count(generation(start(s),s.rule)),'Примените правило ко всем клеткам исходной конфигурации, затем посчитайте активные.');
+    lab.finish();
+  }
+  Object.assign(window.LabScenes,{'step-by-step':sorting,'binary-search':binarySearch,'graph-walk':graphWalk,'logic-gates':gates,sandbox:automaton});
+})();
+
+/* Интерактивные учебные примеры для форматов из data-digital-labs.js. */
+(() => {
+  'use strict';
+
+  const embedded = document.getElementById('lab-data');
+  const artifact = embedded ? JSON.parse(embedded.textContent) : null;
+  const source = artifact ? '<!doctype html>\n' + document.documentElement.outerHTML : '';
+  const labs = window.DIGITAL_LABS || [];
+  const labPath = slug => 'lab-results/' + encodeURIComponent(slug) + '/index.html';
+
+  if (!artifact) {
+    const slug = new URLSearchParams(location.search).get('lab');
+    const examples = labs.flatMap(type => type.examples);
+    if (examples.some(item => item.slug === slug)) {
+      location.replace('./' + labPath(slug));
+      return;
+    }
+    document.getElementById('title').textContent = 'Примеры лабораторий';
+    document.getElementById('goal').textContent = 'Откройте опыт или возьмите его данные для собственного конструктора.';
+    const gallery = document.getElementById('gallery');
+    gallery.hidden = false;
+    for (const type of labs) {
+      const section = document.createElement('section');
+      const title = document.createElement('h2');
+      title.textContent = type.l;
+      const grid = document.createElement('div');
+      grid.className = 'study-grid';
+      for (const sample of type.examples) {
+        const card = document.createElement('a');
+        card.href = './' + labPath(sample.slug);
+        const img = document.createElement('img');
+        img.src = './img/lab-scenes/' + sample.slug + '.webp';
+        img.alt = '';
+        img.loading = 'lazy';
+        const name = document.createElement('strong');
+        name.textContent = sample.topic;
+        const meta = document.createElement('span');
+        meta.textContent = [sample.subject, sample.audience].filter(Boolean).join(' · ');
+        card.append(img, name, meta);
+        grid.append(card);
+      }
+      section.append(title, grid);
+      gallery.append(section);
+    }
+    return;
+  }
+  const { lab } = artifact;
+  const { sample } = lab;
+  document.title = sample.topic + ' · Цифровая лаборатория';
+  for (const [id, content] of Object.entries({
+    title: sample.topic, type: [sample.subject, sample.audience, lab.l].filter(Boolean).join(' · '),
+    goal: 'После опыта вы сможете ' + sample.outcome[0].toLowerCase() + sample.outcome.slice(1).replace(/[.!?]$/, '') + '.',
+    exercise: sample.activity, facts: sample.content, expected: sample.expected, prompt: artifact.prompt,
+  })) document.getElementById(id).textContent = content;
+  document.getElementById('layout').hidden = false;
+  document.getElementById('support').hidden = false;
+  document.getElementById('prompt-panel').hidden = false;
+  const published = location.pathname.endsWith('/' + labPath(sample.slug));
+  const back = document.getElementById('back');
+  const download = document.getElementById('download');
+  back.hidden = !published;
+  if (published) back.href = '../../index.html#/developer/digital-labs/' + lab.id + '/' + sample.slug;
+  download.href = URL.createObjectURL(new Blob([source], { type: 'text/html;charset=utf-8' }));
+  download.hidden = false;
+  document.getElementById('copy-prompt').addEventListener('click', async () => {
+    const status = document.getElementById('copied');
+    try {
+      await navigator.clipboard.writeText(artifact.prompt);
+      status.textContent = 'Промпт скопирован.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById('prompt'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      status.textContent = document.execCommand('copy') ? 'Промпт скопирован.' : 'Текст выделен. Нажмите Ctrl+C или ⌘C.';
+    }
+  });
+  window.LabScenes[sample.slug]();
+})();
+  </script>
+</body>
+</html>

@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
         { source: "/cultistudform", destination: "/cultistud" },
         // Лендинг Педагогического марафона 2027 (статическая страница в public)
         { source: "/pedmarafon27", destination: "/pedmarafon27/index.html" },
+        // Конструктор промтов 2.0 — статическое приложение в public/aihub
+        { source: "/aihub", destination: "/aihub/index.html" },
         { source: "/edu", destination: "/" },
         // Короткие адреса авторских сборок программ (mashuk.online/rnd26)
         ...Object.entries(BUILD_SHORT_LINKS).flatMap(([slug, short]) => [

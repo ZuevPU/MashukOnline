@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смена времён года</title>
+  <style>
+    :root {
+      color-scheme: light; --ink: #0f1720; --navy: #143b69; --blue: #2f6cb0;
+      --red: #b8352e; --paper: #f4efe6; --line: #d8e1e8; --sky: #c7e6f8; --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+    .shell { max-width: 1240px; margin: auto; padding: clamp(1rem, 3.6vw, 3rem); }
+    .topline { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+    .back { color: var(--navy); font-weight: 650; text-underline-offset: .22em; }
+    .intro { padding: clamp(1.15rem, 2.5vw, 1.8rem); border: 1px solid #b4d7ef; border-inline-start: 5px solid var(--blue); border-radius: 12px; background: #e2f0fa; }
+    h1, h2, h3 { color: var(--navy); line-height: 1.14; overflow-wrap: anywhere; }
+    h1 { font-size: clamp(1.45rem, 3.25vw, 2rem); max-width: 34ch; margin: .3rem 0 .65rem; letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); margin: 0 0 .75rem; }
+    h3 { font-size: 1rem; margin: 0 0 .35rem; }
+    p { margin: .4rem 0; overflow-wrap: anywhere; }
+    .type { color: var(--navy); font-size: .9rem; font-weight: 750; }
+    .goal { max-width: 66ch; font-size: clamp(1rem, 2vw, 1.15rem); }
+    .challenge { margin: 1.25rem 0 1rem; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .45rem 1rem; align-items: baseline; padding: .8rem 1rem; border-left: 3px solid var(--red); background: #fffaf4; }
+    .challenge h2, .challenge p { margin: 0; }
+    .layout { display: grid; gap: 1rem; }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr); gap: 1rem; }
+    .workbench:not(:has(.controls-slot > *)) { grid-template-columns: minmax(0, 1fr); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: clamp(.8rem, 2.2vw, 1.5rem); min-width: 0; }
+    .controls-slot:empty, #analysis:empty { display: none; }
+    #analysis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
+    .field { display: grid; gap: .35rem; margin-bottom: .8rem; font-weight: 650; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .75rem 0; }
+    button, input, select, textarea { font: inherit; }
+    .button, button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: .5rem .8rem; color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 7px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    button[aria-pressed='false'], .button.secondary, button.secondary { background: #fff; color: var(--navy); border-color: #9eb4c8; }
+    button[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); }
+    button:hover, .button:hover { border-color: var(--blue); }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    textarea, select, input[type='number'] { width: 100%; min-height: 44px; padding: .45rem; border: 1px solid #8191a2; border-radius: 5px; color: var(--ink); background: #fff; }
+    input[type='range'] { width: 100%; min-height: 42px; accent-color: var(--blue); }
+    input[type='checkbox'] { width: 1.2em; height: 1.2em; accent-color: var(--blue); vertical-align: middle; }
+    canvas { display: block; width: 100%; height: auto; background: #f4f8fb; border: 1px solid var(--line); border-radius: 8px; }
+    .sheet-caption { color: #41556a; font-size: .9rem; margin-top: .55rem; }
+    .status { margin: 0; padding: .8rem 1rem; border-left: 3px solid var(--blue); background: #eaf3fa; color: var(--navy); font-weight: 750; font-variant-numeric: tabular-nums; }
+    .status:empty { display: none; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; font-weight: 800; }
+    td, th { padding: .55rem .35rem; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .strip button { flex: 1 1 2.5rem; }
+    .strip .bit { flex-direction: column; gap: .25rem; min-height: 72px; }
+    .bit::before { content: ''; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid currentColor; }
+    .bit[aria-pressed='true']::before { color: #fff2b3; background: #ffc34f; }
+    .sort-bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: .55rem; min-height: 175px; padding: 0; list-style: none; }
+    .sort-bars li { display: grid; place-items: end center; min-height: calc(var(--value) * 30px); padding: .45rem; border-radius: 7px 7px 0 0; background: #c7e6f8; color: var(--navy); font-weight: 800; }
+    .sort-bars .pair-active { background: var(--blue); color: #fff; }
+    .step-log { padding-inline-start: 1.35rem; }
+    .annotation { margin-bottom: .7rem; }
+    .cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; margin-bottom: 1rem; }
+    .cells button { padding-inline: 0; }
+    .cells button:disabled { opacity: 1; }
+    .automaton-history { display: grid; gap: .28rem; }
+    .history-row { display: grid; grid-template-columns: 1.5rem repeat(15, minmax(0, 1fr)); gap: .14rem; align-items: center; }
+    .history-row span:not(:first-child) { min-width: 0; aspect-ratio: 1; max-height: 1.2rem; border: 1px solid #b1c5d7; border-radius: 2px; background: #f4f8fc; }
+    .history-row .on:not(:first-child) { background: var(--blue); border-color: var(--blue); }
+    blockquote { margin: .5rem 0; padding-inline-start: .8rem; border-left: 3px solid var(--blue); color: var(--navy); }
+    .toolbar label { display: inline-flex; align-items: center; min-height: 44px; gap: .2rem; margin-right: .25rem; }
+    .cue { padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 7px; background: #f4f8fb; }
+    .support { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .8rem; align-items: start; margin-top: 1rem; }
+    details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: .65rem .85rem; }
+    summary { cursor: pointer; color: var(--navy); font-weight: 750; min-height: 32px; }
+    details p { margin-top: .55rem; }
+    .prompt { margin-top: 1rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .95rem/1.55 system-ui, sans-serif; }
+    .type-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); list-style: none; padding: 0; gap: .75rem; }
+    .type-list a { display: block; height: 100%; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    @media (max-width: 780px) {
+      .workbench { grid-template-columns: minmax(0, 1fr); }
+      .challenge { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <style>
+/* Общая рабочая поверхность автономных лабораторий. */
+:root { --line: #dddcd7; --navy: #163657; --blue: #2f6cb0; --red: #d3433b; }
+body { background: #f4efe6; color: #0f1720; }
+.shell { max-width: 1256px; padding: clamp(16px, 3vw, 40px); }
+.topline { margin-bottom: 20px; }
+.back { font-size: .91rem; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.intro { background: none; border: none; padding: 0; }
+.intro .type { color: #525e66; font-size: .9rem; font-weight: 550; }
+.intro h1 { color: #101b25; margin: 5px 0 6px; line-height: 1.1; font-size: clamp(1.55rem, 2.5vw, 2rem); }
+.goal { font-size: 1rem; max-width: 80ch; color: #36444d; }
+.challenge { grid-template-columns: auto 1fr; column-gap: 18px; margin: 16px 0 0; padding: 12px 18px; background: #fbf9f4; border: 0; border-radius: 8px; }
+.challenge h2 { font-size: 1rem; }
+.workbench { gap: 0; grid-template-columns: minmax(0, 1.8fr) minmax(260px, .92fr); background: white; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.workbench .panel { border: none; border-radius: 0; padding: clamp(14px, 1.7vw, 24px); }
+.workbench .controls-slot:not(:empty) { border-left: 1px solid var(--line); align-self: stretch; }
+.panel h2 { font-size: 1.15rem; margin-bottom: .8rem; color: #132e48; }
+.workbench canvas { background: #f3f6f7; border: 0; border-radius: 8px; }
+.sheet-caption, .study-note { margin: .55rem 0 0; font-size: .9rem; color: #495862; }
+.status { font-size: 1rem; font-weight: 550; padding: 10px 15px; background: #e6eff3; border-radius: 0 6px 6px 0; }
+.field { margin-bottom: .75rem; }
+select, .field input[type=number], textarea { border-color: #9facb4; border-radius: 6px; }
+input[type=range] { cursor: pointer; }
+.metric-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 9px 15px; margin: 13px 0 0; }
+.metric-strip div, .metric-strip dd { margin: 0; }
+.metric-strip dt { font-size: .82rem; color: #4a5862; }
+.metric-strip dd { color: #153959; font-size: clamp(1.1rem, 1.8vw, 1.52rem); font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere; }
+.tab-options { border: 0; padding: 0; margin: 0 0 12px; }
+.tab-options legend, .range-head { color: #24384a; font-weight: 650; }
+.tab-options legend { padding: 0; margin-bottom: .35rem; }
+.tab-options .row { margin: 0; gap: 5px; }
+.tab-options button { min-height: 44px; padding: .3rem .65rem; }
+.tab-options button[aria-pressed=true] { color: #fff; background: var(--blue); }
+.range-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.range-head output { color: var(--blue); font-variant-numeric: tabular-nums; }
+.notebook { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 5px 15px; }
+.notebook summary { display: flex; align-items: center; min-height: 44px; }
+.notebook summary::before { content: '›'; margin-right: .55em; }
+.notebook[open] summary::before { transform: rotate(90deg); }
+.record-list { padding-left: 1.4rem; }
+.record-list li { margin: .5rem 0; }
+.quiz-feedback { color: var(--navy); font-weight: 580; }
+.check-question { border-top: 1px solid var(--line); padding-top: .85rem; margin-top: 1rem; }
+.check-question .field { margin-bottom: .4rem; }
+.support details, .prompt { padding: 8px 15px; }
+summary { align-content: center; min-height: 44px; }
+.gallery { display: grid; gap: 28px; margin-top: 22px; }
+.study-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+.study-grid a { background: white; color: var(--navy); border-radius: 10px; padding: 10px 12px 14px; text-decoration: none; }
+.study-grid a:hover { outline: 2px solid var(--blue); }
+.study-grid img { width: 100%; aspect-ratio: 2; object-fit: contain; border-radius: 6px; }
+.study-grid strong, .study-grid span { display: block; }
+.study-grid span { font-size: .86rem; color: #495862; }
+@media (max-width: 780px) {
+  .workbench, .challenge { grid-template-columns: minmax(0, 1fr); }
+  .challenge { gap: 3px; }
+  .workbench .controls-slot:not(:empty) { border-left: none; border-top: 1px solid var(--line); }
+  .metric-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 85px), 1fr)); }
+  .topline { margin-bottom: 12px; }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topline" aria-label="Пример лаборатории">
+      <a id="back" class="back" href="./index.html#/developer/digital-labs">‹ Конструктор лабораторий</a>
+      <a id="download" class="button secondary" download="index.html" hidden>Скачать HTML</a>
+    </nav>
+    <header class="intro">
+      <p class="type" id="type"></p>
+      <h1 id="title">Цифровые лаборатории</h1>
+      <p class="goal" id="goal"></p>
+    </header>
+    <div id="gallery" class="gallery" hidden></div>
+    <div id="layout" class="layout" hidden>
+      <section class="challenge" aria-labelledby="exercise-title">
+        <h2 id="exercise-title">Что проверить</h2>
+        <p id="exercise"></p>
+      </section>
+      <div class="workbench">
+        <section class="panel" id="model" aria-label="Интерактивная модель"></section>
+        <aside class="panel controls-slot" id="controls" aria-label="Параметры и управление"></aside>
+      </div>
+      <p class="status" id="result" aria-live="polite"></p>
+      <div id="analysis"></div>
+    </div>
+    <div class="support" id="support" hidden>
+      <details><summary>Модель и допущения</summary><p id="facts"></p></details>
+      <details><summary>Контрольный ответ</summary><p id="expected"></p></details>
+    </div>
+    <details id="prompt-panel" class="prompt" hidden>
+      <summary>Промпт этого примера</summary>
+      <button type="button" id="copy-prompt" class="secondary">Скопировать промпт</button>
+      <span id="copied" role="status"></span>
+      <pre id="prompt"></pre>
+    </details>
+  </main>
+  <script id="lab-data" type="application/json">{"lab":{"id":"model-3d","l":"3D-модель","sample":{"slug":"seasons","engine":"earth","topic":"Смена времён года","subject":"География","audience":"5 класс","outcome":"Объяснять, почему летом в одном полушарии в другом полушарии зима.","activity":"Сравните июнь и декабрь на широте 50° северной и южной широты. Затем уберите наклон оси и повторите наблюдение.","content":"Круговая орбита. Отсчёт угла λ от мартовского равноденствия. Наклон ε равен 23,44° или 0°. Склонение Солнца δ = arcsin(sin ε · sin λ). День в часах D = 24 · arccos(−tan φ · tan δ) / π. Широты ±50°. Без рефракции и сумерек. Расстояния и размеры на схеме условны.","scene":"Покажи Землю на орбите и увеличенный освещённый глобус рядом. Сохраняй направление оси в пространстве. Дай повернуть вид глобуса мышью или с клавиатуры. Сравнивай длину дня на двух широтах.","expected":"В июне на 50° с. ш. день около 16,15 ч, на 50° ю. ш. около 7,85 ч. В декабре значения меняются местами. При ε = 0° обе широты получают 12 ч."}},"prompt":"Создай готовую учебную лабораторию «Смена времён года» (3D-модель).\nАудитория: 5 класс\nПредмет или область: География\nПосле работы участник сможет: Объяснять, почему летом в одном полушарии в другом полушарии зима.\nЗадание участнику: Сравните июнь и декабрь на широте 50° северной и южной широты. Затем уберите наклон оси и повторите наблюдение.\n\nМОДЕЛЬ\nКруговая орбита. Отсчёт угла λ от мартовского равноденствия. Наклон ε равен 23,44° или 0°. Склонение Солнца δ = arcsin(sin ε · sin λ). День в часах D = 24 · arccos(−tan φ · tan δ) / π. Широты ±50°. Без рефракции и сумерек. Расстояния и размеры на схеме условны.\nКонтрольный сценарий и эталон: В июне на 50° с. ш. день около 16,15 ч, на 50° ю. ш. около 7,85 ч. В декабре значения меняются местами. При ε = 0° обе широты получают 12 ч.\nСохрани модель, единицы, ограничения и числа автора. Отдели допущения от наблюдений. Если формулы или исходные данные не указаны, отметь [уточнить] именно в месте, где их нужно ввести. Не заменяй отсутствующую закономерность выдуманной.\n\nДЕЙСТВИЯ И РЕЗУЛЬТАТ\n— Построй проекцию трёхмерной модели. Дай вращать вид указателем и доступным с клавиатуры управлением.\n— Свяжи пространственный вид с заданием: у сечения покажи истинную форму, у освещённого тела — источник света и границу дня и ночи. При вращении камеры сохраняй условия опыта.\nУстройство сцены: Покажи Землю на орбите и увеличенный освещённый глобус рядом. Сохраняй направление оси в пространстве. Дай повернуть вид глобуса мышью или с клавиатуры. Сравнивай длину дня на двух широтах.\nПроведи участника от вопроса через одно понятное первое действие к наблюдению и собственному выводу. Для сравнения сохрани показатели каждого опыта вместе с его условиями. Для прогноза или сборки дай проверить свой ответ и исправить конкретную ошибку. Контрольный ответ открывается отдельно по желанию.\n\nЭКРАН\nДай основное место установке, схеме или данным. На широком экране расположи управление рядом с визуализацией, на телефоне сохрани порядок «задание → визуализация → управление → результат». Показывай значения, единицы и обратную связь рядом с объектом, к которому они относятся. Кнопки и интерактивные объекты должны работать мышью, касанием и клавиатурой. Для анимации дай паузу, звук запускай только действием. Графики сопровождай шкалами, единицами и текстовым представлением ключевых значений.\nНарисуй узнаваемые детали объекта в его исходном состоянии. Покажи непосредственно на нём, где действует изменяемая величина. Пересчитывай изображение, показания и обратную связь из одного состояния. В пошаговом процессе выдели текущее действие. В двух проекциях синхронизируй объект и момент времени. Подпиши принятую условность масштаба или набора данных.\nУстройства: везде одинаково удобно. Стиль: оформление курса «Машук».\nВ стиле «Машук» используй фон #F4EFE6, текст #0F1720, синий #2F6CB0 для управления и красный #D3433B для акцента. Если указана палитра автора, она приоритетна.\n\nФАЙЛ И ПРОВЕРКА\nВерни автономный index.html. Включи всю разметку, стили, JavaScript и графику в файл. Не подключай CDN, сторонние шрифты и сетевые запросы. Проверь один содержательный сценарий от начала до вывода, сброс и ширину 390 px без горизонтальной прокрутки. Проверка для выбранного формата: Сравни две конфигурации из задания. Поворот камеры изменяет вид объекта и сохраняет его рассчитанные свойства. Сообщай о запуске только если действительно проверил в браузере."}</script>
+  <script>
+/* Общие инструменты живой схемы, измерения и записи наблюдений. */
+(() => {
+  'use strict';
+  const C = { ink: '#173750', blue: '#2f6cb0', aqua: '#8bcadd', pale: '#dbeaf0', line: '#b9cbd3', red: '#d3433b', amber: '#edb452', green: '#39816b', white: '#fff', paper: '#f3f6f7', night: '#142d47' };
+  const fmt = (x, d = 2) => (Number(x) || 0).toLocaleString('ru', { maximumFractionDigits: d });
+  const rad = deg => deg * Math.PI / 180;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const byId = id => document.getElementById(id);
+  function el(tag, parent, value, css) {
+    const item = document.createElement(tag);
+    if (css) item.className = css;
+    if (value !== undefined) item.textContent = value;
+    parent.append(item);
+    return item;
+  }
+  function btn(parent, label, fn, secondary = true) {
+    const b = el('button', parent, label, secondary ? 'secondary' : '');
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  class Drawing {
+    constructor(canvas) {
+      this.ctx = canvas.getContext('2d');
+      this.ctx.setTransform(2, 0, 0, 2, 0, 0);
+    }
+    clear(fill = C.paper) { this.ctx.fillStyle = fill; this.ctx.fillRect(0, 0, 660, 320); }
+    rect(x, y, w, h, fill, r = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill();
+    }
+    path(points, stroke = C.ink, width = 2, fill = '', closed = false) {
+      if (!points.length) return;
+      const c = this.ctx;
+      c.beginPath(); c.moveTo(...points[0]);
+      for (const p of points.slice(1)) c.lineTo(...p);
+      if (closed || fill) c.closePath();
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (stroke && width) { c.lineWidth = width; c.strokeStyle = stroke; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+    }
+    line(x, y, u, v, color = C.ink, width = 2) { this.path([[x,y],[u,v]],color,width); }
+    ellipse(x, y, a, b, fill, edge = '', width = 2, angle = 0) {
+      const c = this.ctx;
+      c.beginPath(); c.ellipse(x, y, a, b, angle, 0, Math.PI * 2);
+      if (fill) { c.fillStyle = fill; c.fill(); }
+      if (edge) { c.strokeStyle = edge; c.lineWidth = width; c.stroke(); }
+    }
+    dot(x, y, r, fill, edge, width) { this.ellipse(x, y, r, r, fill, edge, width); }
+    text(str, x, y, size = 19, color = C.ink, align = 'left', weight = 550) {
+      const c = this.ctx;
+      c.font = weight + ' ' + size + 'px system-ui, sans-serif'; c.textAlign = align; c.textBaseline = 'middle'; c.fillStyle = color; c.fillText(str, x, y);
+    }
+    arrow(a, b, color = C.blue, width = 3) {
+      const theta = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      this.path([a, b], color, width);
+      this.path([[b[0]-11*Math.cos(theta-.45), b[1]-11*Math.sin(theta-.45)],b,[b[0]-11*Math.cos(theta+.45), b[1]-11*Math.sin(theta+.45)]], color,width);
+    }
+    dashed(fn) { this.ctx.save(); this.ctx.setLineDash([5,6]); fn(); this.ctx.restore(); }
+  }
+  function axes(g, box, xs, ys, xLabel, yLabel) {
+    const [left,top,width,height] = box;
+    const pos = (x,y) => [left + (x-xs[0])/(xs.at(-1)-xs[0])*width, top + height - (y-ys[0])/(ys.at(-1)-ys[0])*height];
+    for (const x of xs) {
+      const [px,py] = pos(x,ys[0]);
+      g.line(px,top,px,py,C.pale,1); g.text(fmt(x),px,py+15,15,C.ink,'center');
+    }
+    for (const y of ys) {
+      const [px,py] = pos(xs[0],y);
+      g.line(px,py,left+width,py,C.line,1); g.text(fmt(y),px-8,py,15,C.ink,'right');
+    }
+    g.text(yLabel,left,top-17,16); g.text(xLabel,left+width,top+height+36,16,C.ink,'right');
+    return pos;
+  }
+  function seedRandom(seed) {
+    let n = seed >>> 0;
+    return () => { n = (Math.imul(n,1664525)+1013904223) >>> 0; return n/4294967296; };
+  }
+
+  function bench(title, caption, initial, draw) {
+    const s = clone(initial);
+    const model = byId('model'), controls = byId('controls'), analysis = byId('analysis');
+    el('h2', model, title);
+    const canvas = el('canvas', model);
+    canvas.width = 1320; canvas.height = 640; canvas.setAttribute('role','img'); canvas.setAttribute('aria-label',title);
+    const g = new Drawing(canvas);
+    const strip = el('dl', model, '', 'metric-strip');
+    el('p', model, caption, 'sheet-caption');
+    el('h2', controls, 'Управление');
+    const inputs = el('div', controls);
+    const actions = el('div', controls, '', 'row');
+    const conditions = [];
+    const book = el('details', analysis, '', 'notebook');
+    const summary = el('summary', book, 'Журнал наблюдений');
+    const record = el('ol', book, '', 'record-list');
+    const kind = JSON.parse(byId('lab-data').textContent).lab.id;
+    let prediction;
+    if (kind === 'experiment' || kind === 'sandbox') {
+      const field = el('label', book, 'Мой прогноз', 'field');
+      prediction = el('textarea', field); prediction.rows = 2;
+      prediction.placeholder = 'Что изменится при следующем действии?';
+    }
+    const note = el('label', book, 'Мой вывод', 'field');
+    const noteInput = el('textarea', note); noteInput.rows = 2;
+    noteInput.placeholder = 'Что изменилось и какое наблюдение это подтверждает?';
+    let timer, autoBtn, metrics = [], checks = [];
+    const sync = [];
+    function stop() {
+      clearInterval(timer); timer = undefined;
+      if (autoBtn) autoBtn.textContent = autoBtn.dataset.play;
+    }
+    function render() {
+      for (const f of sync) f();
+      g.clear();
+      const out = draw(s,g);
+      metrics = out.metrics;
+      metrics.forEach(([name,value],i) => {
+        let row = strip.children[i];
+        if (!row) { row = el('div',strip); el('dt',row); el('dd',row); }
+        row.firstChild.textContent = name; row.lastChild.textContent = value;
+      });
+      const status = byId('result');
+      if (status.textContent !== out.note) status.textContent = out.note;
+    }
+    function changed(key,value,fn) {
+      stop(); s[key] = value;
+      checks.forEach(check => check.clear(false));
+      if (fn) fn(s);
+      render();
+    }
+    function range(key, name, min, max, step, unit = '', fn) {
+      const wrap = el('label',inputs,'','field'), head = el('span',wrap,'','range-head');
+      el('span',head,name);
+      const out = el('output',head), input = el('input',wrap);
+      Object.assign(input, {type:'range',min,max,step});
+      input.setAttribute('aria-label',name);
+      input.addEventListener('input', () => changed(key,+input.value,fn));
+      sync.push(() => { input.value = s[key]; out.textContent = typeof unit === 'function' ? unit(s[key]) : fmt(s[key]) + unit; input.setAttribute('aria-valuetext',out.textContent); });
+      conditions.push(() => [name, out.textContent]);
+      return input;
+    }
+    function choice(key,name,labels,fn) {
+      const fs = el('fieldset',inputs,'','tab-options');
+      el('legend',fs,name);
+      const row = el('div',fs,'','row');
+      const buttons = labels.map((label,i) => btn(row,label,()=>changed(key,i,fn)));
+      sync.push(()=>buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===s[key]))));
+      conditions.push(() => [name, labels[s[key]]]);
+      return buttons;
+    }
+    function action(name, fn, primary = false) {
+      return btn(actions,name,()=>{ stop(); checks.forEach(check=>check.clear(false)); fn(s); render(); },!primary);
+    }
+    function playback(fn, ms = 550, name = 'Авто') {
+      autoBtn = btn(actions,name,()=>{
+        if (timer !== undefined) { stop(); return; }
+        checks.forEach(check=>check.clear(false));
+        const tick = () => { const more = fn(s); render(); if (more === false) stop(); return more; };
+        if (tick() === false) return;
+        autoBtn.textContent = 'Пауза'; timer = setInterval(tick,ms);
+      });
+      autoBtn.dataset.play = name;
+    }
+    function rotate(key) {
+      let prev;
+      canvas.style.touchAction = 'pan-y';
+      canvas.addEventListener('pointerdown', e => { if (e.button !== 0) return; prev=e.clientX; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', e => {
+        if (prev === undefined) return;
+        changed(key,(Math.round(s[key]+(e.clientX-prev)*.8)+540)%360-180);
+        prev=e.clientX;
+      });
+      canvas.addEventListener('lostpointercapture',()=>{prev=undefined;});
+    }
+    function question(label, options, correct, hint) {
+      const wrap = el('div',controls,'','check-question'), field = el('label',wrap,label,'field');
+      const input = el(options ? 'select' : 'input',field);
+      if (options) for (const value of ['Выберите ответ',...options]) el('option',input,value);
+      else { input.type='number'; input.step='any'; }
+      const msg = el('p',wrap,'','quiz-feedback'); msg.setAttribute('role','status');
+      btn(wrap,'Проверить ответ',()=>{
+        const val = options ? input.selectedIndex-1 : +input.value;
+        if (options ? val < 0 : input.value.trim() === '') { msg.textContent='Сначала введите или выберите свой ответ.'; return; }
+        msg.textContent = correct(s,val) ? 'Верно. '+(typeof hint==='function'?hint(s,true):'Ответ совпадает с текущей моделью.') : (typeof hint==='function'?hint(s,false):hint);
+      });
+      checks.push({clear(reset) { msg.textContent=''; if (reset) { if (options) input.selectedIndex=0; else input.value=''; } }});
+    }
+    function finish(resetExtra) {
+      const save = btn(actions,'Записать наблюдение',()=>{
+        const entry = el('li',record);
+        el('strong',entry,metrics.map(([name,value])=>name+' — '+value).join(' · '));
+        const settings = conditions.map(read=>read()).filter(([name])=>!metrics.some(([metric])=>metric===name));
+        if (settings.length) el('p',entry,settings.map(([name,value])=>name+' — '+value).join(' · '));
+        el('p',entry,byId('result').textContent);
+        if (prediction?.value.trim()) el('p',entry,'Мой прогноз — '+prediction.value.trim());
+        summary.textContent='Журнал наблюдений ('+record.children.length+')'; book.open=true;
+      });
+      save.title='Сохранить текущие показатели в журнале';
+      btn(actions,'Сброс',()=>{
+        stop(); Object.assign(s,clone(initial)); checks.forEach(check=>check.clear(true));
+        record.replaceChildren(); noteInput.value=''; summary.textContent='Журнал наблюдений'; book.open=false;
+        if (prediction) prediction.value='';
+        if (resetExtra) resetExtra(s);
+        render();
+      });
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+      render();
+    }
+    return { s, g, canvas, inputs, render, stop, range, choice, action, playback, rotate, question, finish };
+  }
+  window.LabScenes = {};
+  window.LabStudio = { C, fmt, rad, clamp, el, btn, bench, axes, seedRandom };
+})();
+
+(() => {
+  'use strict';
+  const { C, fmt, rad, clamp, bench, axes } = window.LabStudio;
+  const quarters=['Март','Июнь','Сентябрь','Декабрь'];
+
+  // Схематичная суша служит ориентиром при повороте глобуса.
+  function earthTexture() {
+    const w=512,h=256,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    const land=[
+      [[-168,66],[-132,72],[-112,70],[-94,76],[-57,53],[-81,46],[-82,25],[-100,18],[-82,9],[-103,17],[-121,34],[-128,52],[-160,58]],
+      [[-80,10],[-62,12],[-36,-5],[-41,-22],[-55,-39],[-67,-55],[-76,-40],[-72,-18],[-81,-4]],
+      [[-55,60],[-44,61],[-19,78],[-42,83],[-64,76]],
+      [[-17,15],[-10,32],[10,37],[31,31],[43,13],[51,11],[43,-12],[33,-31],[19,-35],[12,-19],[9,-5],[-5,5]],
+      [[-10,36],[-10,44],[1,50],[5,58],[15,71],[31,71],[35,61],[55,69],[91,77],[133,70],[170,68],[177,53],[142,48],[131,35],[120,27],[107,17],[107,7],[99,8],[95,20],[79,8],[70,21],[56,26],[48,14],[40,17],[33,31],[24,36],[15,38],[12,44],[4,42]],
+      [[112,-22],[116,-34],[133,-35],[147,-39],[154,-27],[145,-16],[136,-12],[128,-15]],
+      [[44,-13],[50,-12],[49,-24],[44,-25]], [[129,32],[141,45],[144,44],[137,33]],[[166,-46],[176,-38],[178,-38],[169,-47]],
+      [[-180,-71],[-90,-74],[0,-69],[90,-70],[180,-72],[180,-90],[-180,-90]]
+    ];
+    ctx.fillStyle='white';
+    for(const outline of land){ctx.beginPath();outline.forEach(([lon,lat],i)=>{const x=(lon+180)/360*w,y=(90-lat)/180*h;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();ctx.fill();}
+    return ctx.getImageData(0,0,w,h).data;
+  }
+  function globePainter() {
+    const texture=earthTexture(), side=240,canvas=document.createElement('canvas');
+    canvas.width=canvas.height=side;const ctx=canvas.getContext('2d'),data=ctx.createImageData(side,side);
+    const points=[];
+    for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+      const u=(x+.5-side/2)/(side/2),v=(side/2-y-.5)/(side/2),w2=1-u*u-v*v;
+      if(w2<0)continue;
+      const w=Math.sqrt(w2),lat=Math.asin(v),lon=Math.atan2(u,w);
+      points.push({i:(y*side+x)*4,u,v,w,lat,lon});
+    }
+    let last='';
+    return (g,phase,tilt,yaw)=>{
+      const key=[phase,tilt,yaw].join('/');
+      if(key!==last){
+        const dec=Math.asin(Math.sin(tilt)*Math.sin(phase));
+        const solarLon=Math.atan2(Math.sin(phase)*Math.cos(tilt),-Math.cos(phase));
+        const meridian=solarLon+rad(67+yaw),dir=solarLon-meridian;
+        const sx=Math.cos(dec)*Math.sin(dir),sy=Math.sin(dec),sz=Math.cos(dec)*Math.cos(dir);
+        for(const p of points){
+          const lon=((p.lon+meridian)*180/Math.PI+540)%360-180,lat=p.lat*180/Math.PI;
+          const idx=(Math.min(255,Math.floor((90-lat)/180*256))*512+Math.min(511,Math.floor((lon+180)/360*512)))*4;
+          const land=texture[idx+3]>110,light=p.u*sx+p.v*sy+p.w*sz;
+          const grid=(Math.abs(lat/30-Math.round(lat/30))<.018 || Math.abs(lon/30-Math.round(lon/30))<.016);
+          const band=Math.abs(Math.abs(lat)-50)<.76;
+          const rgb=band?[245,192,112]:light>=0?(land?[164,198,161]:[73,146,178]):(land?[59,91,98]:[34,66,88]);
+          const shade=band?1:(.85+.15*p.w)*(grid?1.19:1);
+          for(let c=0;c<3;c++)data.data[p.i+c]=rgb[c]*shade;
+          data.data[p.i+3]=255;
+        }
+        ctx.putImageData(data,0,0);last=key;
+      }
+      g.ctx.drawImage(canvas,370,44,236,236);
+      g.line(488,24,488,44,'#e6b878',2);g.line(488,280,488,294,'#e6b878',2);
+      g.text('С',501,31,16,'#f0cf97');g.text('Ю',501,289,16,'#f0cf97');
+    };
+  }
+  function stars(g) {
+    g.clear(C.night);
+    for(let i=0;i<55;i++)g.dot(7+(i*139)%648,7+(i*i*29)%305,i%5===0?1.4:.8,i%3?'#6f8a9d':'#b7c6cb');
+  }
+  function seasons() {
+    const paint=globePainter();
+    const lab=bench('Орбита и освещение Земли','Слева — четыре положения на орбите и постоянное направление оси. Справа — увеличенная Земля со стороны экватора. Охрой отмечены параллели 50°. Размеры условны.',
+      {season:1,tilt:1,yaw:0},(s,g)=>{
+        const phase=rad(s.season*90),tilt=rad(s.tilt?23.44:0);
+        const dec=Math.asin(Math.sin(tilt)*Math.sin(phase)),day=24*Math.acos(-Math.tan(rad(50))*Math.tan(dec))/Math.PI;
+        stars(g);const x=158,y=164;g.ellipse(x,y,112,55,'','#778da1',1.5);
+        g.dot(x,y,23,'#f4bd62');g.dot(x-5,y-5,12,'#f6ce84');
+        for(let i=0;i<4;i++){
+          const a=i*Math.PI/2,px=x+112*Math.cos(a),py=y+55*Math.sin(a);
+          g.dot(px,py,i===s.season?12:5,i===s.season?'#78b7cf':'#8ca3b0');
+          const dx=17*Math.sin(tilt);g.line(px-dx,py-17,px+dx,py+17,i===s.season?'#f2d09b':'#718b9a',1.8);
+        }
+        g.text('Орбита Земли',28,35,20,'#eff4f5');g.text(quarters[s.season],158,265,21,'#e8cf9a','center');
+        paint(g,phase,tilt,s.yaw);
+        return {metrics:[['Положение',quarters[s.season]],['День на 50° с. ш.',fmt(day)+' ч'],['День на 50° ю. ш.',fmt(24-day)+' ч']],
+          note:!s.tilt?'Без наклона оси на обеих широтах круглый год по 12 часов дня.':Math.abs(day-12)<.01?'Равноденствие. На обеих широтах светлая часть суток около 12 часов.':'Сейчас длиннее день в '+(day>12?'Северном':'Южном')+' полушарии. Поверните модель или сравните противоположное положение на орбите.'};
+      });
+    lab.choice('season','Положение на орбите',quarters);lab.choice('tilt','Наклон оси',['Без наклона','23,44°']);
+    lab.range('yaw','Повернуть вид глобуса',-180,180,1,'°');lab.rotate('yaw');lab.finish();
+  }
+
+  function moon() {
+    const names=['Новолуние','Первая четверть','Полнолуние','Последняя четверть'];
+    const lab=bench('Луна с орбиты и с Земли','Слева вид сверху, свет приходит справа. Справа — видимый с Земли диск в тот же момент. Орбита и размеры показаны схематично.',
+      {phase:0,labels:1},(s,g)=>{
+        stars(g);const a=rad(s.phase*90),lit=(1-Math.cos(a))/2;
+        g.ellipse(158,160,102,74,'','#7c92a2',1.5);g.dot(158,160,23,'#66a8bf');
+        g.ellipse(154,158,9,15,'#b9c99d','',0,-.5);
+        const mx=158+102*Math.cos(a),my=160-74*Math.sin(a);
+        g.dot(mx,my,11,'#91a1b3');g.ctx.save();g.ctx.beginPath();g.ctx.arc(mx,my,11,0,Math.PI*2);g.ctx.clip();g.rect(mx,my-11,12,23,'#e7ddba');g.ctx.restore();
+        for(let k=0;k<3;k++)g.arrow([329,91+k*54],[286,91+k*54],'#d9b66d',2);
+        g.text('Солнечный свет',310,269,15,'#efe1bf','center');
+        const cx=496,cy=152,r=96,sx=Math.sin(a),sz=-Math.cos(a);
+        g.dot(cx,cy,r,'#425368','#8497a4',1.5);
+        // Для главных фаз линия терминатора совпадает с краем или диаметром.
+        g.ctx.save();g.ctx.beginPath();g.ctx.arc(cx,cy,r,0,2*Math.PI);g.ctx.clip();
+        if(sz>.99)g.rect(cx-r,cy-r,2*r,2*r,'#e5dfcb');
+        else if(Math.abs(sx)>.99)g.rect(sx>0?cx:cx-r,cy-r,r,2*r,'#e5dfcb');
+        for(let i=0;i<28;i++){
+          const x=(i*37%173)-85,y=(i*i*13%157)-75,k=4+i%6;
+          if(x*x+y*y>r*r*.85)continue;
+          const bright=sx*x/r+sz*Math.sqrt(1-(x*x+y*y)/(r*r))>0;
+          g.ellipse(cx+x,cy+y,k,k*.77,bright?'#c6c2b3':'#38495b');
+        }
+        g.ctx.restore();g.text(s.labels?names[s.phase]:'Вид с Земли',cx,282,19,'#f3f3e9','center');
+        return {metrics:[['Положение',String(s.phase*90)+'°'],['Видимая светлая часть',fmt(lit*100,0)+' %'],['Фаза',s.labels?names[s.phase]:'Скрыта']],
+          note:'Солнце освещает половину Луны. Доля видимого с Земли диска, на которую падает свет, составляет '+fmt(lit*100,0)+' %.'};
+      });
+    lab.range('phase','Положение Луны',0,3,1,n=>n*90+'°');lab.choice('labels','Название фазы',['Скрыто','Показано']);
+    lab.question('Как называется фаза?',names,(s,i)=>s.phase===i,'Сравните освещённую сторону диска и место Луны на орбите.');lab.finish();
+  }
+
+  function zones() {
+    const utcLabel=n=>'UTC'+(n<0?'−':'+')+Math.abs(n), dayLabel=k=>['предыдущие сутки','те же сутки','следующие сутки'][k+1];
+    const lab=bench('Идеальные часовые пояса','Учебная развёртка долгот. Полосы имеют ширину 15°. У настоящих часовых поясов границы зависят и от административных решений.',
+      {utc:22,offset:-5,lines:1,dates:0},(s,g)=>{
+        const left=35,w=590/24,y=64,h=153;
+        for(let i=0;i<24;i++) {
+          const off=i-11,day=Math.floor((s.utc+off)/24),x=left+i*w;
+          g.rect(x,y,w+.4,h,s.dates?['#d3d9e4','#d3e5ec','#f0d7ad'][day+1]:(i%2?'#d5e8ef':'#dfecf0'));
+          if(s.lines)g.line(x,y,x,y+h,'#8ca6b4',1);
+          if(off===s.offset){g.rect(x+1,y,w-2,h,'#507b9a');g.path([[x+2,y-9],[x+w-2,y-9],[x+w/2,y]],C.ink,1,C.ink);}
+        }
+        for(const off of [-9,-6,-3,0,3,6,9,12])g.text(off>0?'+'+off:off,left+(off+11.5)*w,236,15,C.ink,'center');
+        g.text('Запад',37,38,20);g.text('Восток',626,38,20,C.ink,'right');
+        if(s.dates){['Вчера','Сегодня','Завтра'].forEach((v,i)=>{g.rect(100+i*157,272,17,17,['#d3d9e4','#d3e5ec','#f0d7ad'][i],2);g.text(v,123+i*157,281,16);});}
+        const local=s.utc+s.offset,hour=(local+24)%24;
+        return {metrics:[['Пояс',utcLabel(s.offset)],['Местное время',String(hour).padStart(2,'0')+':00'],['Дата',dayLabel(Math.floor(local/24))]],
+          note:'К '+String(s.utc).padStart(2,'0')+':00 UTC прибавили смещение '+s.offset+' ч. Слой даты показывает, где уже наступили другие сутки.'};
+      });
+    lab.range('utc','Время UTC',0,23,1,n=>String(n).padStart(2,'0')+':00');
+    lab.range('offset','Пояс',-11,12,1,utcLabel);
+    lab.choice('lines','Границы',['Скрыты','Показаны']);lab.choice('dates','Слой даты',['Выключен','Включён']);lab.finish();
+  }
+
+  function climate() {
+    const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const temp=[-6,-5,0,7,14,18,21,19,13,7,1,-3],rain=[35,30,32,40,52,65,75,60,50,48,42,36];
+    const lab=bench('Год на одной климатограмме','Синие столбцы читаются по левой шкале осадков. Коралловая линия — по правой шкале температуры. Тёмным отмечен выбранный месяц.',
+      {month:6,temps:temp,rains:rain,t:21,r:75},(s,g)=>{
+        const left=64,w=514,base=254,top=57,x=i=>left+(i+.5)*w/12,yRain=v=>base-v/150*(base-top),yTemp=v=>base-(v+30)/70*(base-top);
+        g.text('Осадки, мм',left,29,18,C.blue);g.text('Температура, °C',609,29,18,C.red,'right');
+        for(const tick of [0,50,100,150]){g.line(left,yRain(tick),left+w,yRain(tick),C.line,1);g.text(tick,left-8,yRain(tick),15,C.blue,'right');}
+        for(const tick of [-30,-10,10,30,40])g.text(tick,left+w+10,yTemp(tick),15,C.red);
+        s.rains.forEach((v,i)=>{g.rect(x(i)-13,yRain(v),26,base-yRain(v),i===s.month?C.blue:'#9fcbd9');g.text(months[i].slice(0,3),x(i),273,14,C.ink,'center');});
+        const pts=s.temps.map((v,i)=>[x(i),yTemp(v)]);g.path(pts,C.red,3);pts.forEach((p,i)=>g.dot(...p,i===s.month?6:3,C.red));
+        const sum=s.rains.reduce((a,b)=>a+b,0),amp=Math.max(...s.temps)-Math.min(...s.temps);
+        return {metrics:[['Месяц',months[s.month]],['Амплитуда',fmt(amp)+' °C'],['Осадки за год',fmt(sum)+' мм']],
+          note:months[s.month]+': '+s.t+' °C, '+s.r+' мм. Самый тёплый период: '+months.filter((_,i)=>s.temps[i]===Math.max(...s.temps)).join(', ')+'.'};
+      });
+    lab.range('month','Месяц',0,11,1,i=>months[i],s=>{s.t=s.temps[s.month];s.r=s.rains[s.month];});
+    lab.range('t','Температура месяца',-30,40,1,' °C',s=>s.temps[s.month]=s.t);
+    lab.range('r','Осадки месяца',0,150,1,' мм',s=>s.rains[s.month]=s.r);lab.finish();
+  }
+
+  function water() {
+    const steps=['Испарение','Конденсация','Дождь','Поверхностный сток'];
+    const notes=['С поверхности водоёма вода переходит в невидимый водяной пар.','При охлаждении из пара образуются мельчайшие капли облака.','Укрупнившиеся капли падают из облака на склон.','Вода течёт вниз по склону и попадает в водоём.'];
+    const lab=bench('Путь воды','Стрелка показывает выбранный переход. Водяной пар невидим. Белое облако на схеме состоит из маленьких капель.',
+      {step:0},(s,g)=>{
+        g.clear('#dceef2');g.dot(91,70,28,'#efc36c');
+        g.path([[0,218],[103,213],[205,227],[301,202],[459,141],[539,113],[660,163],[660,320],[0,320]],null,0,'#97b6a3');
+        g.path([[0,236],[102,224],[212,238],[305,211],[459,147],[539,113],[470,181],[323,239],[207,258],[76,245],[0,258]],null,0,'#6e9782');
+        g.path([[0,235],[97,225],[183,231],[245,246],[300,320],[0,320]],null,0,'#79b5cc');
+        g.path([[505,142],[488,166],[451,174],[425,193],[353,211],[331,231],[248,244],[212,245]],'#78b7d0',8);
+        [[336,78,39],[377,57,43],[422,67,41],[459,79,31]].forEach(([x,y,r])=>g.dot(x,y,r,'#fafcf8'));
+        const paths=[[[148,209],[174,173],[195,132],[224,109]],[[241,105],[278,89],[316,80]],[[426,100],[416,123],[404,152]],[[479,169],[423,196],[351,217],[263,241]]];
+        const pts=paths[s.step];g.path(pts,C.blue,4);g.arrow(pts.at(-2),pts.at(-1),C.blue,4);
+        if(s.step===2)for(let i=0;i<10;i++)g.line(356+i*11,105+(i%3)*12,349+i*11,119+(i%3)*12,C.blue,2);
+        g.text(steps[s.step],27,292,22,C.ink,'left',650);
+        return {metrics:[['Процесс',steps[s.step]],['Шаг',(s.step+1)+' из 4']],note:notes[s.step]};
+      });
+    lab.choice('step','Процесс',steps);
+    const next=s=>{s.step=Math.min(3,s.step+1);return s.step<3;};
+    lab.action('Дальше',next,true);lab.playback(next,1100);lab.finish();
+  }
+  Object.assign(window.LabScenes,{seasons,'moon-phases':moon,'time-zones':zones,climograph:climate,'water-cycle':water});
+})();
+
+/* Интерактивные учебные примеры для форматов из data-digital-labs.js. */
+(() => {
+  'use strict';
+
+  const embedded = document.getElementById('lab-data');
+  const artifact = embedded ? JSON.parse(embedded.textContent) : null;
+  const source = artifact ? '<!doctype html>\n' + document.documentElement.outerHTML : '';
+  const labs = window.DIGITAL_LABS || [];
+  const labPath = slug => 'lab-results/' + encodeURIComponent(slug) + '/index.html';
+
+  if (!artifact) {
+    const slug = new URLSearchParams(location.search).get('lab');
+    const examples = labs.flatMap(type => type.examples);
+    if (examples.some(item => item.slug === slug)) {
+      location.replace('./' + labPath(slug));
+      return;
+    }
+    document.getElementById('title').textContent = 'Примеры лабораторий';
+    document.getElementById('goal').textContent = 'Откройте опыт или возьмите его данные для собственного конструктора.';
+    const gallery = document.getElementById('gallery');
+    gallery.hidden = false;
+    for (const type of labs) {
+      const section = document.createElement('section');
+      const title = document.createElement('h2');
+      title.textContent = type.l;
+      const grid = document.createElement('div');
+      grid.className = 'study-grid';
+      for (const sample of type.examples) {
+        const card = document.createElement('a');
+        card.href = './' + labPath(sample.slug);
+        const img = document.createElement('img');
+        img.src = './img/lab-scenes/' + sample.slug + '.webp';
+        img.alt = '';
+        img.loading = 'lazy';
+        const name = document.createElement('strong');
+        name.textContent = sample.topic;
+        const meta = document.createElement('span');
+        meta.textContent = [sample.subject, sample.audience].filter(Boolean).join(' · ');
+        card.append(img, name, meta);
+        grid.append(card);
+      }
+      section.append(title, grid);
+      gallery.append(section);
+    }
+    return;
+  }
+  const { lab } = artifact;
+  const { sample } = lab;
+  document.title = sample.topic + ' · Цифровая лаборатория';
+  for (const [id, content] of Object.entries({
+    title: sample.topic, type: [sample.subject, sample.audience, lab.l].filter(Boolean).join(' · '),
+    goal: 'После опыта вы сможете ' + sample.outcome[0].toLowerCase() + sample.outcome.slice(1).replace(/[.!?]$/, '') + '.',
+    exercise: sample.activity, facts: sample.content, expected: sample.expected, prompt: artifact.prompt,
+  })) document.getElementById(id).textContent = content;
+  document.getElementById('layout').hidden = false;
+  document.getElementById('support').hidden = false;
+  document.getElementById('prompt-panel').hidden = false;
+  const published = location.pathname.endsWith('/' + labPath(sample.slug));
+  const back = document.getElementById('back');
+  const download = document.getElementById('download');
+  back.hidden = !published;
+  if (published) back.href = '../../index.html#/developer/digital-labs/' + lab.id + '/' + sample.slug;
+  download.href = URL.createObjectURL(new Blob([source], { type: 'text/html;charset=utf-8' }));
+  download.hidden = false;
+  document.getElementById('copy-prompt').addEventListener('click', async () => {
+    const status = document.getElementById('copied');
+    try {
+      await navigator.clipboard.writeText(artifact.prompt);
+      status.textContent = 'Промпт скопирован.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById('prompt'));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      status.textContent = document.execCommand('copy') ? 'Промпт скопирован.' : 'Текст выделен. Нажмите Ctrl+C или ⌘C.';
+    }
+  });
+  window.LabScenes[sample.slug]();
+})();
+  </script>
+</body>
+</html>

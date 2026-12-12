@@ -11,6 +11,7 @@ export const BUILD_SHORT_LINKS: Record<string, string> = {
   competence: "/competence",
   ops26: "/ops26",
   rsbi: "/rsbi",
+  roz26: "/roz26",
 };
 
 /** Публичный адрес файла сборки: короткий, если он задан. */

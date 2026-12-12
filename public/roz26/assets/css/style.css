@@ -1774,6 +1774,9 @@ h3 {
   .topic--3 {
     grid-column: span 6;
   }
+  .bento .topic:last-child {
+    grid-column: span 12;
+  }
 }
 
 @media (max-width: 900px) {

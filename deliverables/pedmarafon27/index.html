@@ -4,8 +4,13 @@
 <base href="/pedmarafon27/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Педагогический марафон 2027 · Центр знаний «Машук»</title>
-<meta name="description" content="Педагогический марафон 2027 — программа Центра знаний «Машук» для студентов педагогических специальностей. 23–26 января, Пятигорск. Заявки до 14 декабря.">
+<title>ПедМарафон27</title>
+<meta property="og:title" content="ПедМарафон27">
+<meta name="description" content="Педагогический марафон 2027 — программа Центра знаний «Машук» для студентов педагогических специальностей. 23–26 января, Пятигорск. Заявки до 16 декабря.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#610FBB">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,7 +25,8 @@
     --shadow:0 30px 60px -30px rgba(97,15,187,.35);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:88px}
+  [hidden]{display:none!important}
+  html{scroll-padding-top:88px}
   body{margin:0;background:var(--cream);color:var(--ink);font-family:"Golos Text",Arial,sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
   img{max-width:100%;display:block}
   a{color:inherit}
@@ -33,7 +39,7 @@
   /* ---------- анимации ---------- */
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
   .reveal.is-in{opacity:1;transform:none}
-  @keyframes float{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-18px) rotate(calc(var(--rot,0deg) + 6deg))}}
+  @keyframes float{0%,100%{transform:translate3d(0,var(--py,0px),0) rotate(var(--rot,0deg))}50%{transform:translate3d(0,calc(var(--py,0px) - 18px),0) rotate(calc(var(--rot,0deg) + 6deg))}}
   @keyframes spin-slow{to{transform:rotate(360deg)}}
   @keyframes marquee{to{transform:translateX(-50%)}}
   @media (prefers-reduced-motion:reduce){
@@ -67,7 +73,7 @@
   .hero::before{content:"";position:absolute;inset:auto -10% 30% auto;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(249,102,13,.16),transparent 65%);pointer-events:none}
   .hero__in{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
   .hero__logo{width:min(100%,430px);margin-bottom:30px}
-  .hero__slogan{margin:14px 0 18px;font:600 13px/1.2 Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--orange)}
+  .hero__slogan{margin:14px 0 18px;font:600 12.5px/1.3 Rubik,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--orange);white-space:nowrap}
   .hero h1{font-size:clamp(38px,5.2vw,68px);font-weight:800}
   .hero h1 em{font-style:normal;color:var(--purple)}
   .hero h1 .accent{color:var(--orange)}
@@ -139,23 +145,34 @@
   .form-side ul{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
   .form-side li{display:flex;gap:12px;font-size:15px;color:var(--muted)}
   .form-side li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--orange-pale);border:2px solid var(--orange)}
-  .form-frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow);min-height:620px}
+  .form-frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow);min-height:520px}
   .form-frame iframe{width:100%;height:600px;border:0;border-radius:calc(var(--r-lg) - 10px);display:block;background:#fff}
-  .form-frame__placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:560px;border-radius:calc(var(--r-lg) - 10px);background:linear-gradient(160deg,#FBF3FF,#FFF3EA);border:1px dashed rgba(97,15,187,.28);text-align:center;padding:30px}
+  .form-frame__placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:460px;border-radius:calc(var(--r-lg) - 10px);background:linear-gradient(160deg,#FBF3FF,#FFF3EA);border:1px dashed rgba(97,15,187,.28);text-align:center;padding:30px}
   .form-frame__placeholder b{font:600 20px/1.2 Rubik,sans-serif;color:var(--purple)}
   .form-frame__placeholder span{max-width:34ch;color:var(--muted);font-size:14.5px}
   .form-frame__note{padding:12px 14px 6px;font-size:13px;color:var(--muted)}
   .form-frame__note a{color:var(--purple)}
 
   /* курсы */
-  .courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-  .course{display:flex;flex-direction:column;padding:26px;border-radius:var(--r);background:#fff;border:1px solid var(--line);text-decoration:none;transition:transform .3s var(--ease),border-color .2s,box-shadow .3s var(--ease)}
-  .course:hover{transform:translateY(-4px);border-color:rgba(97,15,187,.3);box-shadow:0 26px 40px -30px rgba(28,18,36,.35)}
-  .course__tag{align-self:flex-start;padding:7px 12px;border-radius:999px;background:var(--orange-pale);color:#B84300;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-  .course h3{margin:16px 0 0;font-size:20px;font-weight:600;line-height:1.24}
-  .course p{margin:10px 0 0;font-size:14.5px;color:var(--muted)}
-  .course__go{margin-top:auto;padding-top:20px;display:inline-flex;align-items:center;gap:8px;font:600 14px/1 Rubik,sans-serif;color:var(--purple)}
+  .courses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .course{display:flex;flex-direction:column;border-radius:var(--r);background:#fff;border:1px solid var(--line);text-decoration:none;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .2s}
+  .course:hover{transform:translateY(-5px);border-color:rgba(97,15,187,.28);box-shadow:0 30px 50px -30px rgba(28,18,36,.45)}
+  .course__media{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--purple)}
+  .course__media img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+  .course:hover .course__media img{transform:scale(1.05)}
+  .course__tag{position:absolute;left:14px;top:14px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--purple);font:600 11px/1 Rubik,sans-serif;letter-spacing:.06em;text-transform:uppercase;backdrop-filter:blur(6px)}
+  .course__body{display:flex;flex-direction:column;flex:1;padding:22px 22px 24px}
+  .course h3{margin:0;font-size:20px;font-weight:600;line-height:1.24;letter-spacing:-.02em}
+  .course p{margin:10px 0 20px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+  .course__btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--orange);color:#fff;font:600 14.5px/1 Rubik,sans-serif;box-shadow:0 14px 24px -14px rgba(249,102,13,.9);transition:background .2s,transform .2s var(--ease)}
+  .course:hover .course__btn{background:#E85A05;transform:translateY(-1px)}
 
+  /* подвал */
+
+  /* ролик */
+  .video-wrap{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#0E0714;box-shadow:var(--shadow)}
+  .video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .video-note{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px;font-size:14px;color:var(--muted)}
 
   /* галерея */
   .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -169,7 +186,33 @@
     .gallery__item--wide{grid-column:span 2;aspect-ratio:4/3}
   }
 
-  /* подвал */
+  /* заявка */
+  .apply-head{max-width:820px;margin-bottom:28px}
+  .apply-head h2{margin:14px 0 0;font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.03em}
+  .apply-head > p:not(.eyebrow){margin:16px 0 0;max-width:60ch;color:var(--muted);font-size:16px}
+  .apply-list{display:flex;flex-wrap:wrap;gap:10px 22px;margin:20px 0 0;padding:0;list-style:none}
+  .apply-list li{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--muted)}
+  .apply-list li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--orange-pale);border:2px solid var(--orange);flex:none}
+  .apply-list a{color:var(--purple);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .2s}
+  .apply-list a:hover{color:var(--orange)}
+  .apply-list a.apply-doc{cursor:pointer}
+  .apply-list a.apply-doc:hover{text-decoration-color:var(--orange)}
+  .apply-actions{margin:24px 0 0}
+  .form-frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow)}
+  .form-frame iframe{width:100%;height:820px;border:0;border-radius:calc(var(--r-lg) - 10px);display:block;background:#fff}
+  .form-frame__note{margin:10px 4px 2px;font-size:13px;color:var(--muted)}
+  .form-frame__note a{color:var(--purple)}
+
+  /* положение */
+  .doc-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding:28px 30px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
+  .doc-card h3{margin:0;font-size:22px;font-weight:600}
+  .doc-card p{margin:8px 0 0;max-width:70ch;color:var(--muted);font-size:14.5px}
+  @media (max-width:720px){
+    .hero__slogan{white-space:normal;max-width:26ch}
+    .form-frame iframe{height:700px}
+    .doc-card{padding:22px}
+  }
+
   .foot{background:#180C24;color:#fff;padding:56px 0 34px}
   .foot__grid{display:flex;flex-wrap:wrap;gap:36px;justify-content:space-between;align-items:flex-start}
   .foot__logo{width:180px;filter:brightness(0) invert(1)}
@@ -214,6 +257,7 @@
       <a href="#what">Что ждёт</a>
       <a href="#terms">Условия</a>
       <a href="#apply">Заявка</a>
+      <a href="#video">Ролик</a>
       <a href="#photos">Как это было</a>
       <a href="#courses">Курсы</a>
     </nav>
@@ -228,14 +272,14 @@
     <div class="wrap hero__in">
       <div>
         <p class="eyebrow reveal">23–26 января 2027 · Пятигорск</p>
-        <p class="hero__slogan reveal">к вершинам · к открытиям · к детям</p>
+        <p class="hero__slogan reveal">Навстречу педагогическим вершинам!</p>
         <h1 class="reveal"><em>Педагогический</em><br>марафон <span class="accent">2027</span></h1>
-        <p class="hero__lead reveal">Начать год с авторской программы Центра знаний «Машук» — уже традиция. Соберём студентов педагогических специальностей со всей страны: современные технологии обучения и воспитания, новые подходы к работе с детьми и инструменты для будущей профессии.</p>
+        <p class="hero__lead reveal">Начать год с авторской программы Центра знаний «Машук» — уже традиция. Соберём студентов педагогических и психолого-педагогических специальностей со всей страны: современные технологии обучения и воспитания, новые подходы к работе с детьми и инструменты для будущей профессии.</p>
 
         <ul class="hero__chips reveal">
           <li>📅 <b>23–26 января 2027</b></li>
-          <li>📍 <b>Пятигорск</b>, Центр знаний «Машук»</li>
-          <li>🎓 студенты педвузов и колледжей</li>
+          <li>📍 <span><b>Пятигорск</b>, Центр знаний «Машук»</span></li>
+          <li>🎓 студенты педагогических и психолого-педагогических специальностей</li>
         </ul>
 
         <div class="hero__actions reveal">
@@ -244,7 +288,7 @@
         </div>
 
         <div class="timer reveal" id="timer" aria-live="polite">
-          <span class="timer__label">До конца приёма заявок — 14 декабря, 23:59 мск</span>
+          <span class="timer__label">До конца приёма заявок — 16 декабря, 18:00 мск</span>
           <div class="timer__cells">
             <div class="timer__cell"><span class="timer__num" data-unit="d">—</span><span class="timer__cap">дней</span></div>
             <div class="timer__cell"><span class="timer__num" data-unit="h">—</span><span class="timer__cap">часов</span></div>
@@ -292,7 +336,7 @@
         <article class="card reveal">
           <span class="card__num">01</span>
           <h3>Технологии обучения и воспитания</h3>
-          <p>Современные подходы к созданию воспитательной среды в школе, колледже и лагере.</p>
+          <p>Современные подходы к созданию воспитательной среды в школе и колледже.</p>
         </article>
         <article class="card reveal">
           <span class="card__num">02</span>
@@ -314,7 +358,7 @@
       <div class="section__head">
         <div>
           <p class="eyebrow reveal">Что ждёт участников</p>
-          <h2 class="section__title reveal">Пять направлений<br>марафона</h2>
+          <h2 class="section__title reveal">Шесть направлений<br>марафона</h2>
         </div>
         <p class="section__lead reveal">Программа собрана вокруг практики: мастерские, кейсы и проекты, которые можно забрать в свою работу.</p>
       </div>
@@ -367,9 +411,9 @@
 
       <div class="grid-cards">
         <article class="card card--accent reveal">
-          <span class="card__num">до 14 декабря, 23:59 мск</span>
+          <span class="card__num">до 16 декабря, 18:00 мск</span>
           <h3>Заявка</h3>
-          <p>Заполните форму — это займёт около 15 минут. Приложите мотивацию и подтверждение, что вы учитесь по педагогическому направлению.</p>
+          <p>Заполните форму — это займёт около 15 минут. Опишите мотивацию и поделитесь вашими практиками работы.</p>
         </article>
         <article class="card reveal">
           <span class="card__num">17 декабря</span>
@@ -379,8 +423,30 @@
         <article class="card reveal">
           <span class="card__num">23–26 января 2027</span>
           <h3>Программа в Пятигорске</h3>
-          <p>Четыре дня в Центре знаний «Машук»: лекции, мастерские, проектная работа и защита идей.</p>
+          <p>Четыре дня в Центре знаний «Машук»: лекции, мастерские, групповая работа и защита идей.</p>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- РОЛИК -->
+  <section class="section section--tight" id="video">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <p class="eyebrow reveal">Ролик</p>
+          <h2 class="section__title reveal">Как это<br>выглядит</h2>
+        </div>
+        <p class="section__lead reveal">Четыре дня марафона — в одном видео: зал, образовательные блоки, первый звонок и люди, ради которых всё это делается.</p>
+      </div>
+
+      <div class="video-wrap reveal">
+        <iframe src="https://vkvideo.ru/video_ext.php?oid=-215369605&id=456239543&hash=0e187957758744ae&hd=2" title="Видео о Педагогическом марафоне" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+
+      <div class="video-note reveal">
+        <span>Не открывается плеер?</span>
+        <a class="btn btn--ghost btn--sm" href="https://vk.ru/wall-215369605_3998" target="_blank" rel="noopener">Смотреть во ВКонтакте <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
@@ -427,29 +493,37 @@
   <!-- ФОРМА -->
   <section class="section section--tight" id="apply">
     <div class="wrap">
-      <div class="form-block">
-        <div class="form-side">
-          <p class="eyebrow reveal">Заявка участника</p>
-          <h2 class="reveal" style="margin-top:14px">Подайте заявку<br>до 14 декабря</h2>
-          <p class="reveal">Форма откроется ниже. Если она не загружается — воспользуйтесь прямой ссылкой, данные сохранятся в том же виде.</p>
-          <ul class="reveal">
-            <li>Заполните все обязательные поля</li>
-            <li>Проверьте почту — на неё придёт статус заявки</li>
-            <li>Результаты отбора — 17 декабря</li>
-          </ul>
-          <p class="reveal" style="margin-top:22px">
-            <a class="btn btn--main" id="applyLink" href="https://mashuk.online/pedmarafon27/apply" target="_blank" rel="noopener" hidden>Открыть форму в новой вкладке</a>
-          </p>
+      <div class="apply-head">
+        <p class="eyebrow reveal">Заявка участника</p>
+        <h2 class="reveal">Подайте заявку<br>до 16 декабря</h2>
+        <p class="reveal">Форма расположена ниже — заполнить её можно, не покидая страницу. Если она не загрузится, откройте в новой вкладке.</p>
+        <ul class="apply-list reveal">
+          <li><a class="apply-doc" href="assets/docs/polozhenie-2027.pdf" download>Ознакомьтесь с Положением о мероприятии и критериями отбора участников</a></li>
+          <li>Заполните все обязательные поля</li>
+          <li>Проверьте почту — на неё придёт письмо по итогам отбора участников</li>
+          <li>Результаты отбора — 17 декабря</li>
+        </ul>
+        <div class="apply-actions reveal">
+          <a class="btn btn--main" id="applyLink" href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Открыть форму в новой вкладке <span aria-hidden="true">↗</span></a>
         </div>
+      </div>
 
-        <div class="form-frame reveal">
-          <div class="form-frame__placeholder" id="framePlaceholder">
-            <b>Форма заявки</b>
-            <span>Откроется здесь — заполнить можно будет, не покидая страницу. Приём заявок — до 14 декабря.</span>
-          </div>
-          <iframe id="applyFrame" title="Форма заявки на Педагогический марафон 2027" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe>
-          <p class="form-frame__note" id="frameNote">Заявка подаётся в этой форме. Если она не откроется — обновите страницу.</p>
+      <div class="form-frame reveal">
+        <iframe id="applyFrame" src="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/?embed=1" title="Форма заявки на Педагогический марафон 2027" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p class="form-frame__note">Не открывается форма? <a href="https://forms.yandex.ru/u/6ae4a65d49af47f917cfc2dd/" target="_blank" rel="noopener">Откройте её в новой вкладке</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПОЛОЖЕНИЕ -->
+  <section class="section section--tight" id="docs">
+    <div class="wrap">
+      <div class="doc-card reveal">
+        <div>
+          <h3>Положение о программе</h3>
+          <p>Условия участия, критерии отбора и требования к участникам — в официальном документе программы.</p>
         </div>
+        <a class="btn btn--ghost" href="assets/docs/polozhenie-2027.pdf" download>Скачать положение (PDF) <span aria-hidden="true">↓</span></a>
       </div>
     </div>
   </section>
@@ -467,36 +541,40 @@
 
       <div class="courses">
         <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/nastavnichestvo-v-tsifrovoi-srede-prakticheskie-instrumenty-i-bezopasnost-07-27/register" target="_blank" rel="noopener">
-          <span class="course__tag">Наставничество</span>
-          <h3>Наставничество в цифровой среде: практические инструменты и безопасность</h3>
-          <p>Цифровая среда меняет правила профессиональной коммуникации: инструменты, риски и безопасность.</p>
-          <span class="course__go">Перейти на курс <span aria-hidden="true">↗</span></span>
+          <span class="course__media">
+            <img src="assets/img/courses/nastavnichestvo.webp" alt="Курс «Наставничество в цифровой среде»" width="1200" height="675" loading="lazy" decoding="async">
+            <span class="course__tag">Наставничество</span>
+          </span>
+          <span class="course__body">
+            <h3>Наставничество в цифровой среде</h3>
+            <p>Практические инструменты и безопасность: цифровая среда меняет правила профессиональной коммуникации.</p>
+            <span class="course__btn">Перейти на курс <span aria-hidden="true">↗</span></span>
+          </span>
         </a>
-        <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/iskusstvennyi-intellekt-v-rabote-nastavnika-11-12/register" target="_blank" rel="noopener">
-          <span class="course__tag">Искусственный интеллект</span>
-          <h3>Искусственный интеллект в работе наставника</h3>
-          <p>Шесть модулей: конструктор промтов, роли редактора, дизайнера и менеджера, практикумы и шаблоны.</p>
-          <span class="course__go">Перейти на курс <span aria-hidden="true">↗</span></span>
-        </a>
-        <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/pedagogicheskii-marafon-put-pedagoga-08-24/register" target="_blank" rel="noopener">
-          <span class="course__tag">Педагогика</span>
-          <h3>Педагогический марафон: путь в профессию</h3>
-          <p>Курс о том, как войти в профессию осознанно: смыслы, инструменты и первые шаги в школе.</p>
-          <span class="course__go">Перейти на курс <span aria-hidden="true">↗</span></span>
-        </a>
-      </div>
-    </div>
-  </section>
 
-  <!-- ФАЙЛЫ -->
-  <section class="section section--tight" id="docs">
-    <div class="wrap">
-      <div class="card card--wide reveal" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:space-between">
-        <div>
-          <h3 style="margin:0">Положение о программе</h3>
-          <p style="margin:10px 0 0">Условия участия, критерии отбора и требования к участникам — в официальном документе. Пришлём его сюда, как только он будет готов.</p>
-        </div>
-        <span class="btn btn--ghost" style="cursor:default;opacity:.7" aria-disabled="true">Положение скоро</span>
+        <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/iskusstvennyi-intellekt-v-rabote-nastavnika-11-12/register" target="_blank" rel="noopener">
+          <span class="course__media">
+            <img src="assets/img/courses/ii-nastavnik.webp" alt="Курс «Искусственный интеллект в работе наставника»" width="1200" height="675" loading="lazy" decoding="async">
+            <span class="course__tag">Искусственный интеллект</span>
+          </span>
+          <span class="course__body">
+            <h3>Искусственный интеллект в работе наставника</h3>
+            <p>Шесть модулей: конструктор промтов, роли редактора, дизайнера и менеджера, практикумы и шаблоны.</p>
+            <span class="course__btn">Перейти на курс <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+
+        <a class="course reveal" href="https://lms.mashuk.online/education/listener/course_sessions/pedagogicheskii-marafon-put-pedagoga-08-24/register" target="_blank" rel="noopener">
+          <span class="course__media">
+            <img src="assets/img/courses/marafon.webp" alt="Курс «Педагогический марафон: путь в профессию»" width="1200" height="675" loading="lazy" decoding="async">
+            <span class="course__tag">Педагогика</span>
+          </span>
+          <span class="course__body">
+            <h3>Педагогический марафон: путь в профессию</h3>
+            <p>Как войти в профессию осознанно: смыслы, инструменты и первые шаги в школе.</p>
+            <span class="course__btn">Перейти на курс <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
       </div>
     </div>
   </section>
@@ -508,13 +586,13 @@
     <div class="foot__grid">
       <div>
         <img class="foot__logo" src="assets/img/logo-pm.png" alt="Педагогический марафон 2027">
-        <p style="margin:16px 0 0;max-width:34ch;color:rgba(255,255,255,.6);font-size:14.5px">Авторская программа Центра знаний «Машук» для студентов педагогических специальностей.</p>
+        <p style="margin:16px 0 0;max-width:34ch;color:rgba(255,255,255,.6);font-size:14.5px">Авторская программа Центра знаний «Машук» для студентов педагогических и психолого-педагогических специальностей.</p>
       </div>
       <div class="foot__col">
         <b>Программа</b>
         <span>23–26 января 2027</span>
         <span>Пятигорск, Центр знаний «Машук»</span>
-        <span>Заявки до 14 декабря</span>
+        <span>Заявки до 16 декабря</span>
       </div>
       <div class="foot__col">
         <b>Связь</b>
@@ -557,9 +635,100 @@
     items.forEach(function (el) { io.observe(el); });
   })();
 
-  /* ---------- таймер до 14 декабря 2026, 23:59 МСК ---------- */
+
+  /* ---------- плавная прокрутка по меню + лёгкий параллакс ---------- */
   (function () {
-    var deadline = Date.parse('2026-12-14T23:59:00+03:00');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var header = document.querySelector('.head');
+
+    function offset() {
+      return (header ? header.getBoundingClientRect().height : 74) + 14;
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    var raf = null;
+
+    function animateTo(targetY, duration) {
+      if (raf) cancelAnimationFrame(raf);
+      var startY = window.scrollY;
+      var distance = targetY - startY;
+      if (Math.abs(distance) < 2) return;
+      var start = null;
+
+      function step(now) {
+        if (start === null) start = now;
+        var progress = Math.min((now - start) / duration, 1);
+        window.scrollTo(0, startY + distance * easeInOut(progress));
+        if (progress < 1) raf = requestAnimationFrame(step);
+      }
+
+      raf = requestAnimationFrame(step);
+    }
+
+    function stopAnimation() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = null;
+      }
+    }
+
+    ['wheel', 'touchstart', 'keydown'].forEach(function (event) {
+      window.addEventListener(event, stopAnimation, { passive: true });
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        var href = link.getAttribute('href');
+        if (!href || href === '#') return;
+        var target = document.querySelector(href);
+        if (!target) return;
+        event.preventDefault();
+
+        var top = target.getBoundingClientRect().top + window.scrollY - offset();
+        top = Math.max(0, Math.min(top, document.documentElement.scrollHeight - window.innerHeight));
+
+        if (reduce) {
+          window.scrollTo(0, top);
+        } else {
+          animateTo(top, 760);
+        }
+
+        if (history.pushState) history.pushState(null, '', href);
+      });
+    });
+
+    /* ---------- параллакс: фигуры в первом экране ---------- */
+    if (reduce) return;
+
+    var shapes = Array.prototype.slice.call(document.querySelectorAll('.hero .shape'));
+    if (!shapes.length) return;
+    var speeds = [0.10, -0.07, 0.13, -0.09, 0.05];
+    var ticking = false;
+
+    function parallax() {
+      var y = window.scrollY;
+      if (y > 1400) { ticking = false; return; }
+      shapes.forEach(function (shape, index) {
+        var shift = y * speeds[index % speeds.length];
+        shape.style.setProperty('--py', shift.toFixed(1) + 'px');
+      });
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(parallax);
+      }
+    }, { passive: true });
+  })();
+
+  /* ---------- таймер до 16 декабря 2026, 18:00 МСК ---------- */
+  (function () {
+    var deadline = Date.parse('2026-12-16T18:00:00+03:00');
     var out = {
       d: document.querySelector('[data-unit="d"]'),
       h: document.querySelector('[data-unit="h"]'),
@@ -587,25 +756,6 @@
   })();
 
   /* ---------- внешняя форма: подставляем ссылку ---------- */
-  (function () {
-    var FORM_URL = ''; /* ← сюда ссылка на внешнюю форму заявки */
-    var frame = document.getElementById('applyFrame');
-    var holder = document.getElementById('framePlaceholder');
-    var link = document.getElementById('applyLink');
-    var fallback = document.getElementById('applyFallback');
-    var note = document.getElementById('frameNote');
-    if (!frame) return;
-    if (!FORM_URL) return;
-    frame.src = FORM_URL;
-    if (link) { link.href = FORM_URL; link.hidden = false; }
-    if (fallback) fallback.href = FORM_URL;
-    if (note) note.innerHTML = 'Не открывается форма? <a href="' + FORM_URL + '" target="_blank" rel="noopener">Откройте её в новой вкладке</a>.';
-    frame.addEventListener('load', function () {
-      frame.hidden = false;
-      if (holder) holder.hidden = true;
-    });
-  })();
-
   /* ---------- адаптивная высота iframe ---------- */
   (function () {
     var frame = document.getElementById('applyFrame');
